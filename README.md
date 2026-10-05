@@ -1,6 +1,9 @@
-# Ubikka · app-super-admin
+# Lokation · app-super-admin
 
-Panel de operadores de Ubikka con Next.js, Tailwind CSS y componentes oficiales shadcn/ui basados en Radix. El sidebar parte de `sidebar-07`; reutiliza el menú de usuario y el comportamiento móvil del dashboard inmobiliario. Tema tweakcn `cmr2oi77k000404lda9x9felg`, claro/oscuro, Lexend Deca y JetBrains Mono servidas localmente. Georgia usa la fuente del sistema.
+> Identidad vigente (2026-10-04): **Lokation es la plataforma SaaS. Ubikka es una inmobiliaria registrada**, con web propia en ubikka-site, separada del template web-publica. [Estado actual](../docs/ESTADO_ACTUAL.md) y [backlog](../docs/FEATURES_FUTURAS.md) pertenecen al repositorio de documentacion y requieren el workspace completo para estos enlaces relativos.
+
+
+Panel de operadores de Lokation con Next.js, Tailwind CSS y componentes oficiales shadcn/ui basados en Radix. El sidebar parte de `sidebar-07`; reutiliza el menú de usuario y el comportamiento móvil del dashboard inmobiliario. Tema tweakcn `cmr2oi77k000404lda9x9felg`, claro/oscuro, Lexend Deca y JetBrains Mono servidas localmente. Georgia usa la fuente del sistema.
 
 ## Desarrollo local
 
@@ -21,11 +24,15 @@ Panel de operadores de Ubikka con Next.js, Tailwind CSS y componentes oficiales 
 
 El resumen, listado y estadísticas se actualizan al recuperar foco y cada 45 segundos mientras la pantalla esté visible. El servidor autoriza todas las operaciones; ocultar botones no sustituye los permisos.
 
+## Cambio de contraseña en Mi perfil
+
+El operador autenticado ingresa la nueva contraseña y su confirmacion, sin ingresar la anterior ni recibir un enlace por correo. La API exige rol superadmin, CSRF y 2FA si esta activo. Cambia solo la cuenta de la sesion, registra auditoria y revoca sesiones. La recuperacion sin sesion sigue pendiente de definicion.
+
 ## Seguridad y producción
 
 En el backend configurar:
 
-- `SUPER_ADMIN_URL`: origen exacto del panel, por ejemplo `https://admin.ubikka.example`. Es el origen verificado por WebAuthn; el hostname es su RP ID. En local vale `http://localhost:3003`. No intercambiar localhost y 127.0.0.1 al probar passkeys.
+- `SUPER_ADMIN_URL`: origen exacto del panel, por ejemplo `https://admin-lokation.koistudio.com.ar`. Es el origen verificado por WebAuthn; el hostname es su RP ID. En local vale `http://localhost:3003`. No intercambiar localhost y 127.0.0.1 al probar passkeys.
 - `SECURITY_ENCRYPTION_KEY`: 32 bytes en hexadecimal (`openssl rand -hex 32`) para cifrar los secretos TOTP con AES-256-GCM. Guardarla junto con el backup de la base, fuera del repositorio. No rotarla sin migrar los secretos ya cifrados. En desarrollo, si se omite, se deriva una clave local de JWT_SECRET.
 
 2FA se habilita después de verificar un código. Los diez códigos de recuperación aparecen una sola vez, se almacenan como hashes y son de un solo uso. Los códigos TOTP tampoco se pueden reutilizar en la misma ventana temporal. La activación, desactivación y cambio de contraseña cierran las sesiones anteriores. Conservá los códigos antes de volver a ingresar.
@@ -49,7 +56,7 @@ Ver el [plan general](../docs/PLAN_IMPLEMENTACION.md).
 
 ## Login con Google y 2FA por etapas
 
-Ver [configuración y pruebas](../docs/LOGIN_GOOGLE_2FA.md). Google usa Better Auth; las sesiones y los permisos de Ubikka continúan en el backend.
+Ver [configuración y pruebas](../docs/LOGIN_GOOGLE_2FA.md). Google usa Better Auth; las sesiones y los permisos de Lokation continúan en el backend.
 
 ## Relación con el dashboard inmobiliario
 
