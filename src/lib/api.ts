@@ -93,3 +93,15 @@ export type Stats = { totals: { tenants: number; active: number; published: numb
   tenants: TenantDetail[]; propertyStates: { estado: string; _count: number }[]; leadStates: { estado: string; _count: number }[];
   growth: { month: string; tenants: number }[]; activity: Audit[]; generatedAt: string };
 export type Security = { twoFactorEnabled: boolean; recoveryCodesRemaining: number; passkeys: { id: string; nombre: string; createdAt: string }[] };
+
+// ── Sugerencias y reportes (soporte de Koi) ──────────────────────────────────
+export type FeedbackTipo = "sugerencia" | "problema" | "error";
+export type FeedbackEstado = "nuevo" | "en_revision" | "planificada" | "resuelta" | "descartada";
+export type FeedbackItem = { id: string; tipo: FeedbackTipo; titulo: string; descripcion: string; estado: FeedbackEstado;
+  urlContexto: string | null; userAgent: string | null; createdAt: string; updatedAt: string;
+  autor: { id: string; nombre: string }; inmobiliaria?: { id: string; nombre: string };
+  ultimaRespuestaAt: string | null; _count: { adjuntos: number; comentarios: number } };
+export type FeedbackComentario = { id: string; cuerpo: string; createdAt: string; soporte: boolean; autor: { id: string; nombre: string } };
+export type FeedbackActividad = { id: string; actorNombre: string; accion: string; detalle: Record<string, string>; createdAt: string };
+export type FeedbackDetalle = FeedbackItem & { adjuntos: { id: string; url: string; orden: number }[];
+  comentarios: FeedbackComentario[]; actividad?: FeedbackActividad[] };
