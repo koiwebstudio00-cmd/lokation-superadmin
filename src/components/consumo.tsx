@@ -13,7 +13,7 @@ export function UsoDelPlan({ uso, limites }: { uso: Metricas["uso"]; limites: Li
       {limite != null && <div className="h-2 rounded-full bg-muted" role="progressbar" aria-label={nombre} aria-valuemin={0} aria-valuemax={limite} aria-valuenow={Math.min(uso[clave], limite)}><div className={`h-2 rounded-full ${parte >= 1 ? "bg-destructive" : "bg-primary"}`} style={{ width: `${parte * 100}%` }} /></div>}</div>;
   })}</CardContent></Card>;
 }
-const usos: Record<string, string> = { respuesta: "Respuestas a consultas", adjunto: "Lectura de audios, fotos y archivos", prueba: "Pruebas desde el panel", descripcion: "Descripciones de propiedades" };
+const usos: Record<string, string> = { respuesta: "Respuestas a consultas", adjunto: "Lectura de audios, fotos y archivos", prueba: "Pruebas desde el panel", contrato: "Lectura de contratos en PDF", descripcion: "Descripciones de propiedades" };
 export function ConsumoIA({ meses }: { meses: ConsumoMes[] }) {
   const calendario = ultimosMeses(); const [mes, setMes] = useState(calendario[11].key);
   const filas = meses.filter(m => m.mes === mes && usos[m.concepto]); const total = (campo: "tokens_entrada" | "tokens_salida") => filas.reduce((s, f) => s + f[campo], 0);
