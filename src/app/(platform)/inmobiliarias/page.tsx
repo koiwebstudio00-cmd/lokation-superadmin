@@ -7,5 +7,5 @@ import { PageHeading } from "@/components/page-heading";
 import { Button } from "@/components/ui/button";
 export default async function Page() {
   const { data } = await callApi<{ data: Tenant[] }>("/v1/tenants");
-  return <><PageHeading title="Inmobiliarias" description="Gestioná las cuentas, sus accesos y su presencia en la web."><LiveRefresh /><Button asChild><Link href="/inmobiliarias/nueva"><Plus />Nueva inmobiliaria</Link></Button></PageHeading><TenantList tenants={data} /></>;
+  return <><PageHeading title="Inmobiliarias" description="Gestioná las cuentas, sus planes, Martina y su presencia en la web."><LiveRefresh /><Button asChild><Link href="/inmobiliarias/nueva"><Plus />Nueva inmobiliaria</Link></Button></PageHeading><TenantList tenants={data} /></>;
 }

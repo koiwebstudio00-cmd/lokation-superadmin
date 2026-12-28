@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import type { Clave, Limites, Plan } from "./limites";
 
 const base = (process.env.API_URL ?? "http://localhost:3001").replace(/\/$/, "");
 export const names = { access_token: "ubikka_sa_access", refresh_token: "ubikka_sa_refresh",
@@ -7,7 +8,8 @@ type ApiName = keyof typeof names;
 export type Operator = { id: string; nombre: string; email: string; estado: string; createdAt: string };
 export type Me = Pick<Operator, "id" | "nombre" | "email"> & { rol: string };
 export type Tenant = { id: string; nombre: string; slug: string; estado: string;
-  sitePublished: boolean; createdAt: string; _count: { users: number } };
+  sitePublished: boolean; createdAt: string; _count: { users: number };
+  plan: Plan | null; limites: Limites; martinaHabilitada: boolean; agentEnabled: boolean; mensajes_mes: number };
 
 export class ApiError extends Error {
   constructor(message: string, public status: number) { super(message); }
@@ -86,10 +88,14 @@ export async function publicApi<T>(path: string, body: unknown, session = false)
   return data;
 }
 export type Audit = { id: string; actorId: string; targetId: string; action: string; createdAt: string };
-export type TenantDetail = Tenant & { logoUrl: string | null; agentEnabled: boolean; configSitio: Record<string, unknown> | null;
+export type ConsumoMes = { mes: string; concepto: string; modelo: string; cantidad: number; tokens_entrada: number; tokens_salida: number };
+/** Solo totales. Las claves de los conteos son estados, canales o motivos. */
+export type Metricas = { uso: Record<Clave, number>; propiedades: Record<string, number>; consultas: Record<string, number>; consultas_mes: Record<string, number>;
+  chats_mes: number; derivaciones_mes: Record<string, number>; pedidos_mes: number; contratos_vigentes: number; tareas_abiertas: number; ultimo_ingreso: string | null; meses: ConsumoMes[] };
+export type TenantDetail = Tenant & { metricas: Metricas; logoUrl: string | null; configSitio: Record<string, unknown> | null;
   _count: { users: number; properties: number; leads: number; conversations: number }; users: (Operator & { rol: string })[];
   invitations: { email: string; expiresAt: string }[]; activity: Audit[] };
-export type Stats = { totals: { tenants: number; active: number; published: number; users: number; properties: number; leads: number; conversations: number };
+export type Stats = { totals: { tenants: number; active: number; published: number; users: number; properties: number; leads: number; conversations: number; mensajes_mes: number; tokens_mes: number };
   tenants: TenantDetail[]; propertyStates: { estado: string; _count: number }[]; leadStates: { estado: string; _count: number }[];
   growth: { month: string; tenants: number }[]; activity: Audit[]; generatedAt: string };
 export type Security = { twoFactorEnabled: boolean; recoveryCodesRemaining: number; passkeys: { id: string; nombre: string; createdAt: string }[] };

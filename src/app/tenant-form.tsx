@@ -6,8 +6,10 @@ import { Feedback } from "@/components/feedback";
 import { useActionState, useState } from "react";
 import { createTenant, type FormState } from "./actions";
 import { CopyInvite } from "./copy-invite";
+import type { Plan } from "@/lib/limites";
+import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select";
 
-export function TenantForm() {
+export function TenantForm({ planes }: { planes: Plan[] }) {
   const [state, action, pending] = useActionState<FormState, FormData>(createTenant, {});
   const [slugEdited, setSlugEdited] = useState(false);
   const [slug, setSlug] = useState("");
@@ -19,6 +21,8 @@ export function TenantForm() {
     <Input name="slug" value={slug} required minLength={2} maxLength={49}
       pattern="[a-z0-9][a-z0-9-]+" onChange={(event) => { setSlugEdited(true); setSlug(event.target.value); }} /></Label></div>
     <Label className="grid gap-2">Email del primer administrador<Input name="admin_email" type="email" required /></Label>
+    {planes.length > 0 && <div className="space-y-2"><Label htmlFor="plan_id">Plan</Label><Select name="plan_id" defaultValue={planes[0].id}><SelectTrigger id="plan_id" className="w-full"><SelectValue /></SelectTrigger><SelectContent>{planes.map(p => <SelectItem key={p.id} value={p.id}>{p.nombre}</SelectItem>)}</SelectContent></Select></div>}
+    <Label className="flex items-start gap-3"><input type="checkbox" name="martina" className="mt-0.5 size-4 accent-primary" /><span>Habilitar Martina<span className="mt-1 block font-normal text-muted-foreground">Atiende cuando la inmobiliaria conecte su WhatsApp. Se puede cambiar después.</span></span></Label>
     <p className="text-sm text-muted-foreground">El sitio comienza como borrador. El administrador lo publica cuando esté listo.</p>
     <Feedback error={state.error} success={state.success} />
 

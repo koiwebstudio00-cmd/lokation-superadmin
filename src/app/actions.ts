@@ -25,13 +25,15 @@ export async function createTenant(_state: FormState, formData: FormData): Promi
   const nombre = String(formData.get("nombre") ?? "").trim();
   const slug = String(formData.get("slug") ?? "").trim();
   const admin_email = String(formData.get("admin_email") ?? "").trim();
+  const plan_id = String(formData.get("plan_id") ?? "") || undefined;
+  const martina = formData.get("martina") === "on";
   if (nombre.length < 2 || !/^[a-z0-9][a-z0-9-]{1,48}$/.test(slug) ||
       !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(admin_email)) {
     return { error: "Revisá el nombre, slug y email del administrador." };
   }
   try {
     const result = await callApi<{ tenant: { nombre: string }; dev_invitation_url?: string }>(
-      "/v1/tenants", { method: "POST", body: { nombre, slug, admin_email } });
+      "/v1/tenants", { method: "POST", body: { nombre, slug, admin_email, plan_id, martina } });
     revalidatePath("/", "layout");
     return { success: `${result.tenant.nombre} creada. ${result.dev_invitation_url
       ? "Entregá el enlace de invitación al administrador." : "Se envió la invitación por email."}`,
@@ -62,7 +64,7 @@ export async function resendInvitation(_state: FormState, formData: FormData): P
 
 export async function platformMutation(path: string, method: "POST" | "PATCH" | "DELETE", body: unknown) {
   // Restricción del proxy: las rutas de seguridad con sesiones se manejan por separado.
-  if (!/^\/v1\/(platform\/(operators(?:\/[a-f0-9-]{36})?|security(?:\/(?:password|2fa\/(?:setup|enable|disable)|passkeys\/(?:options|verify|remove)))?)|users\/me|tenants\/[a-f0-9-]{36})$/.test(path)) return { error: "Ruta inválida." };
+  if (!/^\/v1\/(platform\/((?:operators|plans)(?:\/[a-f0-9-]{36})?|security(?:\/(?:password|2fa\/(?:setup|enable|disable)|passkeys\/(?:options|verify|remove)))?)|users\/me|tenants\/[a-f0-9-]{36})$/.test(path)) return { error: "Ruta inválida." };
   try {
     if (!(await getMe())) return { error: "Sesión requerida." };
     const data = await callApi(path, { method, body });
