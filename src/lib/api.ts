@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import type { Clave, Limites, Plan } from "./limites";
+import type { Cuenta, Suscripcion } from "./suscripcion";
 
 const base = (process.env.API_URL ?? "http://localhost:3001").replace(/\/$/, "");
 export const names = { access_token: "ubikka_sa_access", refresh_token: "ubikka_sa_refresh",
@@ -9,7 +10,7 @@ export type Operator = { id: string; nombre: string; email: string; estado: stri
 export type Me = Pick<Operator, "id" | "nombre" | "email"> & { rol: string };
 export type Tenant = { id: string; nombre: string; slug: string; estado: string;
   sitePublished: boolean; createdAt: string; _count: { users: number };
-  plan: Plan | null; limites: Limites; martinaHabilitada: boolean; agentEnabled: boolean; mensajes_mes: number };
+  plan: Plan | null; limites: Limites; martinaHabilitada: boolean; agentEnabled: boolean; mensajes_mes: number; cuenta: Cuenta; pideDatos: boolean };
 
 export class ApiError extends Error {
   constructor(message: string, public status: number) { super(message); }
@@ -38,18 +39,29 @@ export async function saveSession(response: Response) {
   }
 }
 
-export async function callApi<T>(path: string, options: { method?: string; body?: unknown } = {}): Promise<T> {
+async function send(path: string, options: { method?: string; body?: unknown }) {
   const store = await cookies();
   const cookie = (Object.keys(names) as ApiName[]).map((name) => {
     const value = store.get(names[name])?.value;
     return value ? `${name}=${encodeURIComponent(value)}` : null;
   }).filter(Boolean).join("; ");
   const csrf = store.get(names.csrf_token)?.value;
-  const response = await fetch(`${base}${path}`, { method: options.method ?? "GET", cache: "no-store",
+  return fetch(`${base}${path}`, { method: options.method ?? "GET", cache: "no-store",
     headers: { Accept: "application/json", ...(cookie ? { Cookie: cookie } : {}),
       ...(csrf ? { "X-CSRF-Token": csrf } : {}),
       ...(options.body !== undefined ? { "Content-Type": "application/json" } : {}) },
     body: options.body === undefined ? undefined : JSON.stringify(options.body) });
+}
+
+/** Un archivo. */
+export async function download(path: string) {
+  const response = await send(path, {});
+  if (!response.ok) throw new ApiError("No pudimos preparar el archivo.", response.status);
+  return response;
+}
+
+export async function callApi<T>(path: string, options: { method?: string; body?: unknown } = {}): Promise<T> {
+  const response = await send(path, options);
   const data = await response.json().catch(() => ({})) as T & { error?: { message?: string } };
   if (!response.ok) throw new ApiError(data.error?.message ?? "La operación falló.", response.status);
   return data;
@@ -60,7 +72,7 @@ export async function login(email: string, password: string, otp?: string) {
     headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, password, otp }) });
   const data = await response.json().catch(() => ({})) as { user?: { rol: string }; error?: { message?: string } };
   if (!response.ok) throw new ApiError(data.error?.message ?? "No pudimos iniciar sesión.", response.status);
-  if (data.user?.rol !== "super_admin") throw new ApiError("Esta cuenta no es operadora de Lokation.", 403);
+  if (data.user?.rol !== "super_admin") throw new ApiError("Esta cuenta no es operadora de Cubiko.", 403);
   await saveSession(response);
 }
 
@@ -92,7 +104,7 @@ export type ConsumoMes = { mes: string; concepto: string; modelo: string; cantid
 /** Solo totales. Las claves de los conteos son estados, canales o motivos. */
 export type Metricas = { uso: Record<Clave, number>; propiedades: Record<string, number>; consultas: Record<string, number>; consultas_mes: Record<string, number>;
   chats_mes: number; derivaciones_mes: Record<string, number>; pedidos_mes: number; contratos_vigentes: number; tareas_abiertas: number; ultimo_ingreso: string | null; meses: ConsumoMes[] };
-export type TenantDetail = Tenant & { metricas: Metricas; logoUrl: string | null; configSitio: Record<string, unknown> | null;
+export type TenantDetail = Tenant & { metricas: Metricas; suscripcion: Suscripcion; logoUrl: string | null; configSitio: Record<string, unknown> | null;
   _count: { users: number; properties: number; leads: number; conversations: number }; users: (Operator & { rol: string })[];
   invitations: { email: string; expiresAt: string }[]; activity: Audit[] };
 export type Stats = { totals: { tenants: number; active: number; published: number; users: number; properties: number; leads: number; conversations: number; mensajes_mes: number; tokens_mes: number };

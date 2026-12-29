@@ -64,7 +64,7 @@ export async function resendInvitation(_state: FormState, formData: FormData): P
 
 export async function platformMutation(path: string, method: "POST" | "PATCH" | "DELETE", body: unknown) {
   // Restricción del proxy: las rutas de seguridad con sesiones se manejan por separado.
-  if (!/^\/v1\/(platform\/((?:operators|plans)(?:\/[a-f0-9-]{36})?|security(?:\/(?:password|2fa\/(?:setup|enable|disable)|passkeys\/(?:options|verify|remove)))?)|users\/me|tenants\/[a-f0-9-]{36})$/.test(path)) return { error: "Ruta inválida." };
+  if (!/^\/v1\/(platform\/((?:operators|plans)(?:\/[a-f0-9-]{36})?|security(?:\/(?:password|2fa\/(?:setup|enable|disable)|passkeys\/(?:options|verify|remove)))?|tenants\/[a-f0-9-]{36}\/(?:pagos(?:\/[a-f0-9-]{36}\/anular)?|datos\/enviar))|users\/me|tenants\/[a-f0-9-]{36})$/.test(path)) return { error: "Ruta inválida." };
   try {
     if (!(await getMe())) return { error: "Sesión requerida." };
     const data = await callApi(path, { method, body });

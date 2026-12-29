@@ -1,7 +1,7 @@
 export type Clave = "propiedades" | "usuarios" | "canales" | "mensajes_ia" | "seguimientos" | "contratos_ia";
 /** Ausente: en una inmobiliaria sigue al plan. `null`: sin límite. */
 export type Limites = Partial<Record<Clave, number | null>>;
-export type Plan = { id: string; nombre: string; limites: Limites };
+export type Plan = { id: string; nombre: string; limites: Limites; moneda: string; precioMensual: string | null; precioAnual: string | null };
 
 export const LIMITES: { clave: Clave; nombre: string; ayuda: string }[] = [
   { clave: "propiedades", nombre: "Propiedades", ayuda: "Todo el inventario cargado, incluidos borradores y alquileres." },
