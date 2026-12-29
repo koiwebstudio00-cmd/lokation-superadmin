@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ApiError, callApi, type TenantDetail } from "@/lib/api";
+import { siteUrl } from "@/lib/site-url";
 import { PageHeading } from "@/components/page-heading";
 import { Metrics } from "@/components/metrics";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
@@ -32,6 +33,6 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
     <ConsumoIA meses={m.meses} />
     <div className="grid gap-6 lg:grid-cols-2"><Distribution title="Consultas por estado" rows={filas(m.consultas)} /><Distribution title="Consultas del mes por canal" rows={filas(m.consultas_mes)} vacio="Sin consultas este mes." /><Distribution title="Propiedades por estado" rows={filas(m.propiedades)} /><Distribution title="Pases al equipo del mes" rows={filas(m.derivaciones_mes, motivos)} vacio="Martina no pasó consultas este mes." /></div>
     <div className="grid gap-6 lg:grid-cols-2"><Card><CardHeader><CardTitle>Estado de la cuenta</CardTitle></CardHeader><CardContent className="space-y-5"><div className="flex flex-wrap gap-2"><Badge variant={active ? "secondary" : "destructive"}>{active ? "Activa" : "Suspendida"}</Badge><Badge variant="outline">Sitio {t.sitePublished ? "publicado" : "en borrador"}</Badge></div>
-    {t.sitePublished && active && <Button asChild variant="outline"><a href={`${process.env.PUBLIC_SITE_URL ?? "http://localhost:3002"}/s/${encodeURIComponent(t.slug)}`} target="_blank" rel="noreferrer">Visitar sitio ↗</a></Button>}
+    {t.sitePublished && active && <Button asChild variant="outline"><a href={siteUrl(t.slug)} target="_blank" rel="noreferrer">Visitar sitio ↗</a></Button>}
     {!t.users.length && active && <ResendInvite id={id} />}</CardContent></Card><Card><CardHeader><CardTitle>Usuarios de la inmobiliaria</CardTitle></CardHeader><CardContent className="space-y-4">{t.users.map(u => <div key={u.id} className="flex flex-wrap items-center justify-between gap-2 border-b pb-3 last:border-0"><div className="min-w-0"><p className="font-medium">{u.nombre}</p><p className="break-all text-sm text-muted-foreground">{u.email}</p></div><Badge variant="secondary">{u.rol} · {u.estado}</Badge></div>)}{!t.users.length && <p className="text-sm text-muted-foreground">Esperando que se acepte la invitación.</p>}</CardContent></Card></div><Activity activity={t.activity} /></>;
 }

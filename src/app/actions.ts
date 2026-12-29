@@ -27,9 +27,9 @@ export async function createTenant(_state: FormState, formData: FormData): Promi
   const admin_email = String(formData.get("admin_email") ?? "").trim();
   const plan_id = String(formData.get("plan_id") ?? "") || undefined;
   const martina = formData.get("martina") === "on";
-  if (nombre.length < 2 || !/^[a-z0-9][a-z0-9-]{1,48}$/.test(slug) ||
+  if (nombre.length < 2 || !/^[a-z0-9][a-z0-9-]{0,47}[a-z0-9]$/.test(slug) ||
       !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(admin_email)) {
-    return { error: "Revisá el nombre, slug y email del administrador." };
+    return { error: "Revisá el nombre, el identificador y el email del administrador." };
   }
   try {
     const result = await callApi<{ tenant: { nombre: string }; dev_invitation_url?: string }>(
