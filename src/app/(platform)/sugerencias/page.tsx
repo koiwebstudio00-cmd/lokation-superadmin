@@ -27,7 +27,7 @@ export default async function Page({ searchParams }: { searchParams: Params }) {
   const filtrando = ["tipo", "estado", "q", "tenant_id", "sin_responder"].some(k => params[k]);
 
   return <>
-    <PageHeading title="Sugerencias y reportes" description="Errores, problemas e ideas que envían las inmobiliarias. Respondé como Soporte y actualizá el estado."><LiveRefresh cadaMs={30000} /></PageHeading>
+    <PageHeading title="Feedback" description="Errores, problemas e ideas que envían las inmobiliarias. Respondé como Soporte y actualizá el estado."><LiveRefresh cadaMs={30000} /></PageHeading>
     <Card><CardContent className="space-y-5">
       <Suspense><Filtros inmobiliarias={tenants.map(t => ({ id: t.id, nombre: t.nombre }))} /></Suspense>
       <p className="text-xs text-muted-foreground">{meta.total} {meta.total === 1 ? "publicación" : "publicaciones"}</p>

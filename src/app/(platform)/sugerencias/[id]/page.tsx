@@ -22,7 +22,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
 
   return <>
     <div className="flex flex-wrap items-center justify-between gap-2">
-      <Button asChild variant="ghost" size="sm"><Link href="/sugerencias">← Sugerencias y reportes</Link></Button>
+      <Button asChild variant="ghost" size="sm"><Link href="/sugerencias">← Feedback</Link></Button>
       <div className="flex gap-2"><LiveRefresh cadaMs={15000} /><EliminarPublicacion id={item.id} /></div>
     </div>
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
