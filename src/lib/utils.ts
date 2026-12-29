@@ -56,5 +56,6 @@ export function formatDateTime(iso: string) {
     year: "numeric",
     hour: "2-digit",
     minute: "2-digit",
+    hourCycle: "h23", // «p. m.» se escribe distinto en el servidor y en el navegador.
   }).format(new Date(iso));
 }

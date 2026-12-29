@@ -7,6 +7,7 @@ import { useActionState, useState } from "react";
 import { createTenant, type FormState } from "./actions";
 import { CopyInvite } from "./copy-invite";
 import type { Plan } from "@/lib/limites";
+import { hoy } from "@/lib/suscripcion";
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select";
 
 /** `web`: dirección de la web, con un asterisco donde va el identificador. */
@@ -22,8 +23,12 @@ export function TenantForm({ planes, web }: { planes: Plan[]; web: string }) {
     <Input name="slug" value={slug} required minLength={2} maxLength={49}
       pattern="[a-z0-9][a-z0-9\-]*[a-z0-9]" title="Minúsculas, números y guiones" onChange={(event) => { setSlugEdited(true); setSlug(event.target.value); }} />
     <span className="font-normal leading-normal text-muted-foreground [overflow-wrap:anywhere]">{web.replace(/^https?:\/\//, "").replace("*", slug || "identificador")}. No se puede cambiar después.</span></Label></div>
-    <Label className="grid gap-2">Email del primer administrador<Input name="admin_email" type="email" required /></Label>
+    <div className="grid gap-5 sm:grid-cols-2"><Label className="grid content-start gap-2">Email del primer administrador<Input name="admin_email" type="email" required /></Label>
+      <Label className="grid content-start gap-2">Responsable<Input name="responsable" maxLength={120} placeholder="Con quién hablás" /></Label>
+      <Label className="grid content-start gap-2">Teléfono<Input name="telefono" type="tel" maxLength={40} /></Label>
     {planes.length > 0 && <div className="space-y-2"><Label htmlFor="plan_id">Plan</Label><Select name="plan_id" defaultValue={planes[0].id}><SelectTrigger id="plan_id" className="w-full"><SelectValue /></SelectTrigger><SelectContent>{planes.map(p => <SelectItem key={p.id} value={p.id}>{p.nombre}</SelectItem>)}</SelectContent></Select></div>}
+      <div className="space-y-2"><Label htmlFor="ciclo">Paga</Label><Select name="ciclo" defaultValue="mensual"><SelectTrigger id="ciclo" className="w-full"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="mensual">Por mes</SelectItem><SelectItem value="anual">Por año</SelectItem></SelectContent></Select></div>
+      <Label className="grid content-start gap-2">Prueba gratis hasta<Input name="prueba_hasta" type="date" min={hoy()} /></Label></div>
     <Label className="flex items-start gap-3"><input type="checkbox" name="martina" className="mt-0.5 size-4 accent-primary" /><span>Habilitar Martina<span className="mt-1 block font-normal text-muted-foreground">Atiende cuando la inmobiliaria conecte su WhatsApp. Se puede cambiar después.</span></span></Label>
     <p className="text-sm text-muted-foreground">El sitio comienza como borrador. El administrador lo publica cuando esté listo.</p>
     <Feedback error={state.error} success={state.success} />

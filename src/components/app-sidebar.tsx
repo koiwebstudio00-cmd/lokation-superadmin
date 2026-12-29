@@ -1,12 +1,12 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Building2, ChartNoAxesCombined, Layers, LayoutDashboard, Megaphone, ShieldCheck, UserRound, Command } from "lucide-react";
+import { Building2, ChartNoAxesCombined, History, Layers, LayoutDashboard, Megaphone, ShieldCheck, UserRound, Command } from "lucide-react";
 import { NavUser } from "@/components/nav-user";
 import { Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupLabel, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarRail, useSidebar } from "@/components/ui/sidebar";
 const items = [{ href: "/", label: "Resumen", icon: LayoutDashboard }, { href: "/inmobiliarias", label: "Inmobiliarias", icon: Building2 }, { href: "/planes", label: "Planes", icon: Layers },
   { href: "/sugerencias", label: "Feedback", icon: Megaphone },
-  { href: "/superadministradores", label: "Superadministradores", icon: ShieldCheck }, { href: "/estadisticas", label: "Estadísticas", icon: ChartNoAxesCombined }, { href: "/perfil", label: "Mi perfil", icon: UserRound }];
+  { href: "/superadministradores", label: "Superadministradores", icon: ShieldCheck }, { href: "/estadisticas", label: "Estadísticas", icon: ChartNoAxesCombined }, { href: "/actividad", label: "Actividad", icon: History }, { href: "/perfil", label: "Mi perfil", icon: UserRound }];
 export function AppSidebar({ nombre, email }: { nombre: string; email: string }) {
   const pathname = usePathname(); const { isMobile, setOpenMobile } = useSidebar();
   const close = () => { if (isMobile) setOpenMobile(false); };

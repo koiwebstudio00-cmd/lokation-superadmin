@@ -15,9 +15,10 @@ Panel de operadores de Lokation con Next.js, Tailwind CSS y componentes oficiale
 ## Pantallas
 
 - `/`: resumen y últimas inmobiliarias, actividad administrativa, acceso a seguridad.
-- `/inmobiliarias`: búsqueda y filtros, tabla en escritorio y tarjetas en móvil.
-- `/inmobiliarias/nueva`: alta con invitación al primer administrador, plan y Martina.
-- `/inmobiliarias/[id]`: plan y límites propios, habilitación de Martina, uso del plan, mensajes y consumo de IA por mes, estadísticas agregadas, usuarios, sitio, invitación pendiente y suspensión/reactivación.
+- `/inmobiliarias`: búsqueda, filtros por estado y plan, orden y descarga para Excel. Tabla en escritorio y tarjetas en móvil.
+- `/inmobiliarias/nueva`: alta con invitación al primer administrador, contacto, plan, forma de pago, prueba y Martina.
+- `/inmobiliarias/[id]`: ficha en secciones (`?seccion=`). Resumen (datos del cliente, notas internas, Martina), Suscripción, Usuarios (invitar, corregir y reenviar invitaciones, rol, clave, sesiones y suspensión), Uso y Actividad. La baja guarda el motivo y permite borrar a los 90 días.
+- `/actividad`: quién hizo qué, con antes y después, y filtros por acción, inmobiliaria y persona.
 - `/planes`: crear, editar y eliminar planes con sus límites. Vacío es sin límite.
 - `/superadministradores`: crear, editar, suspender, reactivar y eliminar operadores. La baja es lógica para conservar la auditoría. No se permite suspender/eliminar la propia cuenta ni dejar la plataforma sin operadores activos.
 - `/perfil`: nombre, cambio/generador de contraseña, 2FA TOTP y passkeys.

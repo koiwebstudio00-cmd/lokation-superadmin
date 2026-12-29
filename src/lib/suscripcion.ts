@@ -1,10 +1,10 @@
 import type { Plan } from "./limites";
-export type EstadoCuenta = "suspendida" | "prueba" | "al_dia" | "vencida" | "sin_vencimiento";
+export type EstadoCuenta = "baja" | "suspendida" | "prueba" | "al_dia" | "vencida" | "sin_vencimiento";
 export type Cuenta = { estado: EstadoCuenta; vence: string | null };
 export type Pago = { id: string; fecha: string; desde: string; hasta: string; moneda: string; importe: string; medio: string; nota: string | null; anuladoAt: string | null };
 export type Suscripcion = Cuenta & { ciclo: "mensual" | "anual"; pruebaHasta: string | null; pagos: Pago[]; correo: boolean;
   solicitud: { createdAt: string; user: { nombre: string; email: string } } | null };
-export const CUENTAS: Record<EstadoCuenta, string> = { prueba: "En prueba", al_dia: "Al día", vencida: "Vencida", suspendida: "Suspendida", sin_vencimiento: "Sin vencimiento" };
+export const CUENTAS: Record<EstadoCuenta, string> = { prueba: "En prueba", al_dia: "Al día", vencida: "Vencida", suspendida: "Suspendida", baja: "De baja", sin_vencimiento: "Sin vencimiento" };
 export const MEDIOS = [["transferencia", "Transferencia"], ["efectivo", "Efectivo"], ["tarjeta", "Tarjeta"], ["otro", "Otro"]] as const;
 export const dia = (fecha: string) => fecha.slice(0, 10).split("-").reverse().join("/");
 export const dinero = (moneda: string, valor: string | number) => `${moneda} ${Number(valor).toLocaleString("es-AR", { maximumFractionDigits: 2 })}`;
