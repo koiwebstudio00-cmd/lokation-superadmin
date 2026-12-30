@@ -12,13 +12,13 @@ const ACCIONES: Record<string, string> = {
   "tenant.usuario.actualizado": "Usuario actualizado", "tenant.usuario.clave": "Enlace de clave enviado", "tenant.usuario.sesiones": "Sesiones cerradas",
   "tenant.plan.updated": "Plan o límites actualizados", "tenant.suscripcion.updated": "Período o prueba actualizados", "tenant.pago.registrado": "Pago registrado", "tenant.pago.anulado": "Pago anulado",
   "tenant.datos.descargados": "Copia de datos descargada", "tenant.datos.enviados": "Copia de datos enviada", "tenant.martina.enabled": "Martina habilitada", "tenant.martina.disabled": "Martina deshabilitada",
-  "plan.created": "Plan creado", "plan.updated": "Plan actualizado", "plan.deleted": "Plan eliminado",
+  "plan.created": "Plan creado", "plan.updated": "Plan actualizado", "plan.deleted": "Plan eliminado", "plan.archivado": "Plan archivado", "plan.activado": "Plan reactivado", "plan.inicial": "Plan elegido para las altas", "tenant.pedido_plan.rechazado": "Pedido de plan rechazado",
   "operator.created": "Superadministrador creado", "operator.updated": "Superadministrador actualizado", "operator.deleted": "Superadministrador eliminado",
   "security.password.changed": "Contraseña actualizada", "security.2fa.enabled": "Verificación en dos pasos activada", "security.2fa.disabled": "Verificación en dos pasos desactivada",
   "security.passkey.created": "Passkey registrada", "security.passkey.deleted": "Passkey eliminada"
 };
 const dia = (fecha: unknown) => String(fecha).split("-").reverse().join("/");
-const DATOS: [string, (valor: unknown) => string][] = [["persona", String], ["email", String], ["rol", String], ["plan", (v) => `Plan ${v}`], ["importe", String], ["motivo", motivoDeBaja]];
+const DATOS: [string, (valor: unknown) => string][] = [["persona", String], ["email", String], ["rol", String], ["plan", (v) => `Plan ${v}`], ["alcance", String], ["importe", String], ["motivo", motivoDeBaja]];
 
 export const accion = (a: Actividad) => ACCIONES[a.action] ?? a.action;
 export const destino = (a: Actividad) => a.destino ?? (typeof a.detalle.inmobiliaria === "string" ? a.detalle.inmobiliaria : null);

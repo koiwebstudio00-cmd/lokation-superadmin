@@ -1,4 +1,4 @@
-import type { Plan } from "./limites";
+import type { Plan, PlanConClientes } from "./limites";
 export type EstadoCuenta = "baja" | "suspendida" | "prueba" | "al_dia" | "vencida" | "sin_vencimiento";
 export type Cuenta = { estado: EstadoCuenta; vence: string | null };
 export type Pago = { id: string; fecha: string; desde: string; hasta: string; moneda: string; importe: string; medio: string; nota: string | null; anuladoAt: string | null };
@@ -9,8 +9,10 @@ export const MEDIOS = [["transferencia", "Transferencia"], ["efectivo", "Efectiv
 export const dia = (fecha: string) => fecha.slice(0, 10).split("-").reverse().join("/");
 export const dinero = (moneda: string, valor: string | number) => `${moneda} ${Number(valor).toLocaleString("es-AR", { maximumFractionDigits: 2 })}`;
 export const precioDe = (plan: Plan | null, ciclo: "mensual" | "anual") => ciclo === "anual" ? plan?.precioAnual : plan?.precioMensual;
+/** Lo que entra por mes con las inmobiliarias activas. Las que pagan por año cuentan un doceavo. */
+export const ingresoMensual = (plan: PlanConClientes) => plan.tenants.reduce((s, t) => t.estado !== "activo" ? s : s + (t.ciclo === "anual" ? Number(plan.precioAnual) / 12 : Number(plan.precioMensual)), 0);
 export const hoy = () => new Date(Date.now() - 3 * 3_600_000).toISOString().slice(0, 10);
-const sumar = (fecha: string, dias: number) => new Date(Date.parse(fecha) + dias * 86_400_000).toISOString().slice(0, 10);
+export const sumar = (fecha: string, dias: number) => new Date(Date.parse(fecha) + dias * 86_400_000).toISOString().slice(0, 10);
 /** El período que sigue al último cubierto, o desde hoy: un mes o un año, sin pasarse del último día del mes. */
 export function periodoSiguiente(vence: string | null, ciclo: "mensual" | "anual") {
   const desde = vence && vence >= hoy() ? sumar(vence, 1) : hoy();

@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { Activity, ArrowLeft, ChartNoAxesColumn, CreditCard, ExternalLink, LayoutDashboard, Users } from "lucide-react";
 import { ApiError, callApi, type TenantDetail } from "@/lib/api";
 import { motivoDeBaja, type PaginaDeActividad } from "@/lib/actividad";
-import { vigentes, type Plan } from "@/lib/limites";
+import { incluye, vigentes, type Plan } from "@/lib/limites";
 import { siteUrl } from "@/lib/site-url";
 import { CUENTAS, dia } from "@/lib/suscripcion";
 import { formatDate } from "@/lib/utils";
@@ -20,6 +20,7 @@ import { Feedback } from "@/components/feedback";
 import { Metrics } from "@/components/metrics";
 import { PageHeading } from "@/components/page-heading";
 import { PagesNav } from "@/components/pages-nav";
+import { PlanRequest } from "@/components/plan-request";
 import { SectionTabs } from "@/components/section-tabs";
 import { TenantPlan } from "@/components/tenant-plan";
 import { TenantSubscription } from "@/components/tenant-subscription";
@@ -34,9 +35,12 @@ const filas = (conteo: Record<string, number>, nombres: Record<string, string> =
 const suma = (conteo: Record<string, number>) => Object.values(conteo).reduce((s, n) => s + n, 0);
 
 function Martina({ t }: { t: TenantDetail }) {
+  // Queda como excepción de esta inmobiliaria solo si es distinto de lo que dice su plan.
+  const { martina: _, ...funciones } = t.funciones, sumar = !t.martinaHabilitada;
+  if (sumar !== incluye(t.plan, "martina")) Object.assign(funciones, { martina: sumar });
   return <Card><CardHeader><CardTitle>Martina</CardTitle><CardDescription>{!t.martinaHabilitada ? "Las consultas entran igual y las atiende el equipo." : t.agentEnabled ? "Responde en los canales conectados. La inmobiliaria puede pausarla desde su panel." : "Está incluida en su cuenta. La vuelve a encender la inmobiliaria desde su panel."}</CardDescription></CardHeader><CardContent className="flex flex-wrap items-center gap-3">
     <Badge variant={t.agentEnabled ? "secondary" : "outline"}>{!t.martinaHabilitada ? "No habilitada" : t.agentEnabled ? "Atendiendo" : "Pausada por la inmobiliaria"}</Badge>
-    <ConfirmAction label={t.martinaHabilitada ? "Deshabilitar Martina" : "Habilitar Martina"} description={t.martinaHabilitada ? "Dejará de responder ahora y se cancelarán los seguimientos pendientes. Las consultas seguirán entrando para el equipo." : "Empezará a responder las consultas de los canales que la inmobiliaria tenga conectados."} path={`/v1/tenants/${t.id}`} body={{ martina: !t.martinaHabilitada }} /></CardContent></Card>;
+    <ConfirmAction label={t.martinaHabilitada ? "Deshabilitar Martina" : "Habilitar Martina"} description={t.martinaHabilitada ? "Dejará de responder ahora y se cancelarán los seguimientos pendientes. Las consultas seguirán entrando para el equipo." : "Empezará a responder las consultas de los canales que la inmobiliaria tenga conectados."} path={`/v1/tenants/${t.id}`} body={{ funciones }} /></CardContent></Card>;
 }
 
 export default async function Page({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ seccion?: string; pagina?: string }> }) {
@@ -59,12 +63,13 @@ export default async function Page({ params, searchParams }: { params: Promise<{
     <div className="flex flex-wrap gap-2"><Badge variant={activa ? "secondary" : "destructive"}>{baja ? "De baja" : activa ? "Activa" : "Suspendida"}</Badge>
       {!baja && <Badge variant={cuenta.estado === "vencida" ? "destructive" : "outline"}>{CUENTAS[cuenta.estado]}{cuenta.vence ? ` · ${dia(cuenta.vence)}` : ""}</Badge>}<Badge variant="outline">{t.plan?.nombre ?? "Sin plan"}</Badge><Badge variant="outline">Sitio {t.sitePublished ? "publicado" : "en borrador"}</Badge></div>
     {baja && <Feedback error={`De baja desde el ${formatDate(baja)}. Motivo: ${motivoDeBaja(t.cliente?.bajaMotivo).toLowerCase()}.${t.cliente?.bajaDetalle ? ` ${t.cliente.bajaDetalle}` : ""} Se puede borrar desde el ${formatDate(new Date(Date.parse(baja) + DIAS_PARA_BORRAR * 86_400_000).toISOString())}.`} />}
+    <PlanRequest tenant={t} />
     <DataRequest id={id} solicitud={t.suscripcion.solicitud} correo={t.suscripcion.correo} deBaja={Boolean(baja)} />
     <SectionTabs label="Secciones de la inmobiliaria" items={SECCIONES.map(([valor, title, icon]) => ({ title, icon, href: valor === "resumen" ? base : `${base}?seccion=${valor}`, active: valor === seccion }))} />
     {seccion === "resumen" && <><Metrics items={[{ label: "Consultas", value: t._count.leads, note: `${suma(m.consultas_mes)} este mes` }, { label: "Propiedades", value: t._count.properties }, { label: "Contratos vigentes", value: m.contratos_vigentes },
       { label: "Usuarios", value: t._count.users, note: m.ultimo_ingreso ? `Último ingreso: ${formatDate(m.ultimo_ingreso)}` : "Sin ingresos" }]} />
       <div className="grid items-start gap-6 lg:grid-cols-2"><div className="space-y-6"><ClientData tenant={t} /><Martina t={t} /></div><ClientNotes id={id} notas={t.notasCliente} /></div></>}
-    {seccion === "suscripcion" && <div className="grid items-start gap-6 lg:grid-cols-2"><TenantSubscription id={id} plan={t.plan} suscripcion={t.suscripcion} /><TenantPlan key={JSON.stringify([t.plan?.id, t.limites])} id={id} planId={t.plan?.id ?? null} limites={t.limites} planes={planes} /></div>}
+    {seccion === "suscripcion" && <div className="grid items-start gap-6 lg:grid-cols-2"><TenantSubscription id={id} plan={t.plan} suscripcion={t.suscripcion} /><TenantPlan key={JSON.stringify([t.plan?.id, t.limites, t.funciones])} tenant={t} planes={planes} /></div>}
     {seccion === "usuarios" && <ClientUsers tenant={t} />}
     {seccion === "uso" && <><Metrics items={[{ label: "Chats con Martina", value: m.chats_mes, note: "Este mes" }, { label: "Pases al equipo", value: suma(m.derivaciones_mes), note: "Este mes" }, { label: "Pedidos de alquileres", value: m.pedidos_mes, note: "Anotados este mes" }, { label: "Tareas abiertas", value: m.tareas_abiertas }]} />
       <UsoDelPlan uso={m.uso} limites={vigentes(t.plan, t.limites)} /><ConsumoIA meses={m.meses} />

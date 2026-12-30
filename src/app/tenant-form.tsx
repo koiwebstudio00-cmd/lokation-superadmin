@@ -26,10 +26,10 @@ export function TenantForm({ planes, web }: { planes: Plan[]; web: string }) {
     <div className="grid gap-5 sm:grid-cols-2"><Label className="grid content-start gap-2">Email del primer administrador<Input name="admin_email" type="email" required /></Label>
       <Label className="grid content-start gap-2">Responsable<Input name="responsable" maxLength={120} placeholder="Con quién hablás" /></Label>
       <Label className="grid content-start gap-2">Teléfono<Input name="telefono" type="tel" maxLength={40} /></Label>
-    {planes.length > 0 && <div className="space-y-2"><Label htmlFor="plan_id">Plan</Label><Select name="plan_id" defaultValue={planes[0].id}><SelectTrigger id="plan_id" className="w-full"><SelectValue /></SelectTrigger><SelectContent>{planes.map(p => <SelectItem key={p.id} value={p.id}>{p.nombre}</SelectItem>)}</SelectContent></Select></div>}
+    {planes.length > 0 && <div className="space-y-2"><Label htmlFor="plan_id">Plan</Label><Select name="plan_id" defaultValue={planes.find(p => p.inicial)?.id}><SelectTrigger id="plan_id" className="w-full"><SelectValue /></SelectTrigger><SelectContent>{planes.map(p => <SelectItem key={p.id} value={p.id}>{p.nombre}</SelectItem>)}</SelectContent></Select></div>}
       <div className="space-y-2"><Label htmlFor="ciclo">Paga</Label><Select name="ciclo" defaultValue="mensual"><SelectTrigger id="ciclo" className="w-full"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="mensual">Por mes</SelectItem><SelectItem value="anual">Por año</SelectItem></SelectContent></Select></div>
       <Label className="grid content-start gap-2">Prueba gratis hasta<Input name="prueba_hasta" type="date" min={hoy()} /></Label></div>
-    <Label className="flex items-start gap-3"><input type="checkbox" name="martina" className="mt-0.5 size-4 accent-primary" /><span>Habilitar Martina<span className="mt-1 block font-normal text-muted-foreground">Atiende cuando la inmobiliaria conecte su WhatsApp. Se puede cambiar después.</span></span></Label>
+    <Label className="flex items-start gap-3"><input type="checkbox" name="martina" className="mt-0.5 size-4 accent-primary" /><span>Sumar Martina aunque el plan no la incluya<span className="mt-1 block leading-normal font-normal text-muted-foreground">Atiende cuando la inmobiliaria conecte su WhatsApp. Se puede cambiar después.</span></span></Label>
     <p className="text-sm text-muted-foreground">El sitio comienza como borrador. El administrador lo publica cuando esté listo.</p>
     <Feedback error={state.error} success={state.success} />
 

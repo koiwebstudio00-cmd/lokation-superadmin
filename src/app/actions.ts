@@ -44,9 +44,9 @@ export async function createTenant(_state: FormState, formData: FormData): Promi
 
 const ID = "[a-f0-9-]{36}";
 const RUTAS = [
-  `platform/(?:operators|plans)(?:/${ID})?`,
+  `platform/(?:operators|plans)(?:/${ID})?`, `platform/plans/${ID}/estado`,
   "platform/security(?:/(?:password|2fa/(?:setup|enable|disable)|passkeys/(?:options|verify|remove)))?",
-  `platform/tenants/${ID}(?:/(?:cliente|baja|notas(?:/${ID})?|invitaciones(?:/${ID})?|usuarios/${ID}(?:/(?:clave|sesiones))?|pagos(?:/${ID}/anular)?|datos/enviar))?`,
+  `platform/tenants/${ID}(?:/(?:cliente|baja|notas(?:/${ID})?|invitaciones(?:/${ID})?|usuarios/${ID}(?:/(?:clave|sesiones))?|pagos(?:/${ID}/anular)?|datos/enviar|pedido-plan/rechazar))?`,
   `tenants/${ID}`, "users/me"
 ].map((ruta) => new RegExp(`^/v1/${ruta}$`));
 export async function platformMutation(path: string, method: "POST" | "PUT" | "PATCH" | "DELETE", body: unknown) {

@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 import type { Actividad } from "./actividad";
-import type { Clave, Limites, Plan } from "./limites";
+import type { Clave, Funcion, Funciones, Limites, Plan } from "./limites";
 import type { Cuenta, Suscripcion } from "./suscripcion";
 
 const base = (process.env.API_URL ?? "http://localhost:3001").replace(/\/$/, "");
@@ -14,7 +14,7 @@ export type Cliente = { responsable: string | null; telefono: string | null; ema
 export type Tenant = { id: string; nombre: string; slug: string; estado: string;
   sitePublished: boolean; createdAt: string; _count: { users: number; properties: number }; ultimo_ingreso: string | null;
   cliente: Pick<Cliente, "responsable" | "telefono" | "email" | "bajaAt"> | null;
-  plan: Plan | null; limites: Limites; martinaHabilitada: boolean; agentEnabled: boolean; mensajes_mes: number; cuenta: Cuenta; pideDatos: boolean };
+  plan: Plan | null; limites: Limites; martinaHabilitada: boolean; agentEnabled: boolean; mensajes_mes: number; cuenta: Cuenta; pideDatos: boolean; pidePlan: boolean };
 
 export class ApiError extends Error {
   constructor(message: string, public status: number) { super(message); }
@@ -107,7 +107,8 @@ export type ConsumoMes = { mes: string; concepto: string; modelo: string; cantid
 /** Solo totales. Las claves de los conteos son estados, canales o motivos. */
 export type Metricas = { uso: Record<Clave, number>; propiedades: Record<string, number>; consultas: Record<string, number>; consultas_mes: Record<string, number>;
   chats_mes: number; derivaciones_mes: Record<string, number>; pedidos_mes: number; contratos_vigentes: number; tareas_abiertas: number; ultimo_ingreso: string | null; meses: ConsumoMes[] };
-export type TenantDetail = Omit<Tenant, "cliente"> & { metricas: Metricas; suscripcion: Suscripcion; razonSocial: string | null; cuit: string | null; cliente: Cliente | null;
+export type TenantDetail = Omit<Tenant, "cliente"> & { metricas: Metricas; suscripcion: Suscripcion; funciones: Funciones; funcionesActivas: Funcion[]; planSiguiente: { id: string; nombre: string } | null; planSiguienteDesde: string | null;
+  pedidosPlan: { id: string; createdAt: string; plan: { id: string; nombre: string }; user: { nombre: string } | null }[]; razonSocial: string | null; cuit: string | null; cliente: Cliente | null;
   notasCliente: { id: string; texto: string; createdAt: string; autor: { nombre: string } | null }[];
   _count: { users: number; properties: number; leads: number; conversations: number }; users: (Operator & { rol: string; ultimo_ingreso: string | null; sesiones: number })[];
   invitations: { id: string; email: string; rol: string; expiresAt: string }[] };
