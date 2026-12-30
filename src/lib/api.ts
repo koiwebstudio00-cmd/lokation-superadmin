@@ -108,10 +108,8 @@ export async function publicApi<T>(path: string, body: unknown, session = false)
   if (session) await saveSession(response);
   return data;
 }
-export type ConsumoMes = { mes: string; concepto: string; modelo: string; cantidad: number; tokens_entrada: number; tokens_salida: number };
-/** Solo totales. Las claves de los conteos son estados, canales o motivos. */
-export type Metricas = { uso: Record<Clave, number>; propiedades: Record<string, number>; consultas: Record<string, number>; consultas_mes: Record<string, number>;
-  chats_mes: number; derivaciones_mes: Record<string, number>; pedidos_mes: number; contratos_vigentes: number; tareas_abiertas: number; ultimo_ingreso: string | null; meses: ConsumoMes[] };
+/** Solo totales. Lo demás está en las estadísticas. */
+export type Metricas = { uso: Record<Clave, number>; consultas_mes: number; contratos_vigentes: number; ultimo_ingreso: string | null };
 export type TenantDetail = Omit<Tenant, "cliente"> & { metricas: Metricas; suscripcion: Suscripcion; funciones: Funciones; funcionesActivas: Funcion[]; planSiguiente: { id: string; nombre: string } | null; planSiguienteDesde: string | null;
   pedidosPlan: { id: string; createdAt: string; plan: { id: string; nombre: string }; user: { nombre: string } | null }[]; razonSocial: string | null; cuit: string | null; cliente: Cliente | null;
   notasCliente: { id: string; texto: string; createdAt: string; autor: { nombre: string } | null }[];
@@ -122,9 +120,6 @@ export type Paso = "ingreso" | "datos" | "propiedades" | "whatsapp" | "plantilla
 export type Inicio = { invitaciones: { id: string; tenantId: string; email: string; expiresAt: string; tenant: { nombre: string } }[]; sinComprobante: number;
   feedback: { id: string; tenant_id: string; nombre: string; titulo: string; desde: string }[]; cupos: { tenant_id: string; clave: Clave; limite: number }[];
   puesta: { tenant_id: string; pasos: Partial<Record<Paso, boolean>> }[]; actividad: Actividad[] };
-export type Stats = { totals: { tenants: number; active: number; published: number; users: number; properties: number; leads: number; conversations: number; mensajes_mes: number; tokens_mes: number };
-  tenants: TenantDetail[]; propertyStates: { estado: string; _count: number }[]; leadStates: { estado: string; _count: number }[];
-  growth: { month: string; tenants: number }[]; activity: Actividad[]; generatedAt: string };
 export type Security = { twoFactorEnabled: boolean; recoveryCodesRemaining: number; passkeys: { id: string; nombre: string; createdAt: string }[] };
 
 // ── Sugerencias y reportes (soporte de Koi) ──────────────────────────────────

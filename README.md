@@ -17,13 +17,13 @@ Panel de operadores de Lokation con Next.js, Tailwind CSS y componentes oficiale
 - `/`: lo que hay que resolver, con la acción a mano (vencimientos, cupos completos, pedidos de plan y de datos, feedback sin responder, invitaciones sin aceptar y pagos sin comprobante), los números del mes, la puesta en marcha de los clientes nuevos y la actividad reciente.
 - `/inmobiliarias`: búsqueda, filtros por estado y plan, orden y descarga para Excel. Tabla en escritorio y tarjetas en móvil.
 - `/inmobiliarias/nueva`: alta con invitación al primer administrador, contacto, plan, forma de pago, prueba y Martina.
-- `/inmobiliarias/[id]`: ficha en secciones (`?seccion=`). Resumen (datos del cliente, notas internas, Martina), Suscripción, Usuarios (invitar, corregir y reenviar invitaciones, rol, clave, sesiones y suspensión), Uso y Actividad. La baja guarda el motivo y permite borrar a los 90 días.
+- `/inmobiliarias/[id]`: ficha en secciones (`?seccion=`). Resumen (datos del cliente, notas internas, Martina), Suscripción, Usuarios (invitar, corregir y reenviar invitaciones, rol, clave, sesiones y suspensión), Estadísticas y Actividad. La baja guarda el motivo y permite borrar a los 90 días.
 - `/actividad`: quién hizo qué, con antes y después, y filtros por acción, inmobiliaria y persona.
 - `/cobros`: vencidas y próximas a vencer, con pago, recordatorio y mensaje de WhatsApp a mano; pagos de todas las inmobiliarias con filtros, totales por moneda y Excel; datos para transferir. El comprobante se sube y se abre por `/inmobiliarias/[id]/pagos/[pago]/comprobante`, que pasa por la API.
 - `/planes`: precio, funciones, límites, clientes e ingreso mensual de cada plan. Se duplican, se archivan y se elige el que va en las altas. Al cambiar condiciones con clientes, se aplica solo a los nuevos o también a los actuales desde una fecha.
 - `/superadministradores`: crear, editar, suspender, reactivar y eliminar operadores. La baja es lógica para conservar la auditoría. No se permite suspender/eliminar la propia cuenta ni dejar la plataforma sin operadores activos.
 - `/perfil`: nombre, cambio/generador de contraseña, 2FA TOTP y passkeys.
-- `/estadisticas`: totales, altas mensuales, distribución de propiedades y consultas, actividad por inmobiliaria. No expone contenido privado de leads o conversaciones.
+- `/estadisticas`: por período y comparadas con el anterior, con descarga para Excel. Resumen, comparación entre inmobiliarias y costo de IA con el precio de cada modelo. La ficha de cada inmobiliaria tiene las suyas. No expone contenido privado de leads o conversaciones.
 
 El resumen, listado y estadísticas se actualizan al recuperar foco y cada 45 segundos mientras la pantalla esté visible. El servidor autoriza todas las operaciones; ocultar botones no sustituye los permisos.
 

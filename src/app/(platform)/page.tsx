@@ -1,9 +1,10 @@
 import Link from "next/link";
-import { ArrowRight, Banknote, CalendarClock, Database, Gauge, Layers, MailWarning, Megaphone, Paperclip, Plus } from "lucide-react";
+import { ArrowRight, Banknote, CalendarClock, Database, Gauge, Layers, MailWarning, Megaphone, MessageCircle, Moon, Paperclip, Plus } from "lucide-react";
 import { callApi, type Inicio, type Tenant } from "@/lib/api";
+import { diasSinEntrar, SIN_USO } from "@/lib/estadisticas";
 import { LIMITES } from "@/lib/limites";
 import { diasHasta, dinero, hoy, plazo, sumarPorMoneda, textoDeVencimiento, type Transferencia } from "@/lib/suscripcion";
-import { formatDate } from "@/lib/utils";
+import { formatDate, waLink } from "@/lib/utils";
 import { LiveRefresh } from "@/app/live-refresh";
 import { ActivityList } from "@/components/activity";
 import { DueActions } from "@/components/cobros/due-list";
@@ -26,11 +27,13 @@ export default async function Page() {
   const pendientes: Pendiente[] = [
     ...vencen.map((t) => ({ id: "vence-" + t.id, icon: t.cuenta.estado === "vencida" ? Banknote : CalendarClock, urgente: t.cuenta.estado === "vencida", titulo: `${t.nombre}: ${plazo(t.cuenta.vence!).toLowerCase()}`, href: ficha(t.id, "suscripcion"),
       detalle: textoDeVencimiento(t).replace(/^el/, "El"), accion: <DueActions t={t} transferencia={transferencia} /> })),
-    ...inicio.cupos.map((c) => ({ id: `cupo-${c.tenant_id}-${c.clave}`, icon: Gauge, urgente: true, titulo: `${porId.get(c.tenant_id)?.nombre}: cupo completo`, href: ficha(c.tenant_id, "uso"),
+    ...inicio.cupos.map((c) => ({ id: `cupo-${c.tenant_id}-${c.clave}`, icon: Gauge, urgente: true, titulo: `${porId.get(c.tenant_id)?.nombre}: cupo completo`, href: ficha(c.tenant_id, "estadisticas"),
       detalle: `${LIMITES.find((l) => l.clave === c.clave)?.nombre}: ${c.limite.toLocaleString("es-AR")} de ${c.limite.toLocaleString("es-AR")}. Se renueva el 1.`, accion: ir(ficha(c.tenant_id, "suscripcion"), "Ampliar el límite") })),
     ...tenants.filter((t) => t.pidePlan).map((t) => ({ id: "plan-" + t.id, icon: Layers, titulo: `${t.nombre} pide otro plan`, href: ficha(t.id), detalle: `Hoy tiene ${t.plan?.nombre ?? "la cuenta sin plan"}.`, accion: ir(ficha(t.id), "Responder el pedido") })),
     ...tenants.filter((t) => t.pideDatos).map((t) => ({ id: "datos-" + t.id, icon: Database, titulo: `${t.nombre} pide una copia de sus datos`, href: ficha(t.id), detalle: "Se manda por correo o se descarga.", accion: ir(ficha(t.id), "Enviar los datos") })),
     ...inicio.feedback.map((f) => ({ id: "feedback-" + f.id, icon: Megaphone, titulo: f.titulo, href: `/sugerencias/${f.id}`, detalle: `${f.nombre} espera respuesta desde el ${formatDate(f.desde)}.`, accion: ir(`/sugerencias/${f.id}`, "Responder") })),
+    ...tenants.filter((t) => t.estado === "activo" && (diasSinEntrar(t.ultimo_ingreso) ?? 0) >= SIN_USO).map((t) => ({ id: "sin-uso-" + t.id, icon: Moon, titulo: `${t.nombre}: ${diasSinEntrar(t.ultimo_ingreso)} días sin entrar`, href: ficha(t.id, "usuarios"), detalle: "Puede necesitar ayuda, o estar por irse.",
+      accion: t.cliente?.telefono ? <Button asChild variant="outline" size="sm" className="justify-self-start"><a href={waLink(t.cliente.telefono)} target="_blank" rel="noreferrer"><MessageCircle />WhatsApp</a></Button> : ir(ficha(t.id), "Ver la ficha") })),
     ...inicio.invitaciones.map((i) => ({ id: "invitacion-" + i.id, icon: MailWarning, titulo: `${i.tenant.nombre}: todavía no entró nadie`, href: ficha(i.tenantId, "usuarios"),
       detalle: `La invitación a ${i.email} ${new Date(i.expiresAt) < new Date() ? "venció" : "vence"} el ${formatDate(i.expiresAt)}.`, accion: ir(ficha(i.tenantId, "usuarios"), "Revisar la invitación") })),
     ...(inicio.sinComprobante ? [{ id: "comprobantes", icon: Paperclip, titulo: contar(inicio.sinComprobante, "pago sin comprobante", "pagos sin comprobante"), href: "/cobros?mes=todos&ver=sin_comprobante", detalle: "Adjuntalos para tener el respaldo.", accion: ir("/cobros?mes=todos&ver=sin_comprobante", "Adjuntar") }] : [])

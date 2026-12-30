@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import { Activity, ArrowLeft, ChartNoAxesColumn, CreditCard, ExternalLink, LayoutDashboard, Users } from "lucide-react";
 import { ApiError, callApi, type TenantDetail } from "@/lib/api";
 import { motivoDeBaja, type PaginaDeActividad } from "@/lib/actividad";
-import { incluye, vigentes, type Plan } from "@/lib/limites";
+import { incluye, type Plan } from "@/lib/limites";
+import { periodo, type Estadisticas } from "@/lib/estadisticas";
 import { siteUrl } from "@/lib/site-url";
 import { CUENTAS, dia } from "@/lib/suscripcion";
 import { formatDate } from "@/lib/utils";
@@ -13,9 +14,9 @@ import { ClientNotes } from "@/components/clientes/client-notes";
 import { ClientUsers } from "@/components/clientes/client-users";
 import { CloseClient, DeleteClient } from "@/components/clientes/client-closure";
 import { ConfirmAction } from "@/components/confirm-action";
-import { ConsumoIA, UsoDelPlan } from "@/components/consumo";
 import { DataRequest } from "@/components/data-request";
-import { Distribution } from "@/components/distribution";
+import { PeriodSelect } from "@/components/estadisticas/period-select";
+import { TenantStats } from "@/components/estadisticas/tenant-stats";
 import { Feedback } from "@/components/feedback";
 import { Metrics } from "@/components/metrics";
 import { PageHeading } from "@/components/page-heading";
@@ -28,11 +29,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
-const SECCIONES = [["resumen", "Resumen", LayoutDashboard], ["suscripcion", "Suscripción", CreditCard], ["usuarios", "Usuarios", Users], ["uso", "Uso", ChartNoAxesColumn], ["actividad", "Actividad", Activity]] as const;
+const SECCIONES = [["resumen", "Resumen", LayoutDashboard], ["suscripcion", "Suscripción", CreditCard], ["usuarios", "Usuarios", Users], ["estadisticas", "Estadísticas", ChartNoAxesColumn], ["actividad", "Actividad", Activity]] as const;
 const DIAS_PARA_BORRAR = 90;
-const motivos: Record<string, string> = { visita: "Quiere visitar", reserva: "Quiere reservar", tasacion: "Tasación o venta", pedido_humano: "Pidió una persona", fuera_de_alcance: "Fuera de alcance", limite_mensual: "Cupo del mes completo", seguimiento_sin_respuesta: "Dejó de responder" };
-const filas = (conteo: Record<string, number>, nombres: Record<string, string> = {}) => Object.entries(conteo).sort((a, b) => b[1] - a[1]).map(([estado, _count]) => ({ estado: nombres[estado] ?? estado, _count }));
-const suma = (conteo: Record<string, number>) => Object.values(conteo).reduce((s, n) => s + n, 0);
 
 function Martina({ t }: { t: TenantDetail }) {
   // Queda como excepción de esta inmobiliaria solo si es distinto de lo que dice su plan.
@@ -43,13 +41,15 @@ function Martina({ t }: { t: TenantDetail }) {
     <ConfirmAction label={t.martinaHabilitada ? "Deshabilitar Martina" : "Habilitar Martina"} description={t.martinaHabilitada ? "Dejará de responder ahora y se cancelarán los seguimientos pendientes. Las consultas seguirán entrando para el equipo." : "Empezará a responder las consultas de los canales que la inmobiliaria tenga conectados."} path={`/v1/tenants/${t.id}`} body={{ funciones }} /></CardContent></Card>;
 }
 
-export default async function Page({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ seccion?: string; pagina?: string }> }) {
+export default async function Page({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ seccion?: string; pagina?: string; periodo?: string }> }) {
   const { id } = await params, query = await searchParams; if (!/^[a-f0-9-]{36}$/i.test(id)) notFound();
   const seccion = SECCIONES.find(([valor]) => valor === query.seccion)?.[0] ?? "resumen", pagina = Math.max(1, Math.floor(Number(query.pagina)) || 1);
-  let t: TenantDetail, planes: Plan[], actividad: PaginaDeActividad | null;
+  const lapso = periodo(query.periodo);
+  let t: TenantDetail, planes: Plan[], actividad: PaginaDeActividad | null, estadisticas: Estadisticas | null;
   try {
-    [{ tenant: t }, { data: planes }, actividad] = await Promise.all([callApi<{ tenant: TenantDetail }>(`/v1/platform/tenants/${id}`), callApi<{ data: Plan[] }>("/v1/platform/plans"),
-      seccion === "actividad" ? callApi<PaginaDeActividad>(`/v1/platform/actividad?inmobiliaria=${id}&pagina=${pagina}`) : null]);
+    [{ tenant: t }, { data: planes }, actividad, estadisticas] = await Promise.all([callApi<{ tenant: TenantDetail }>(`/v1/platform/tenants/${id}`), callApi<{ data: Plan[] }>("/v1/platform/plans"),
+      seccion === "actividad" ? callApi<PaginaDeActividad>(`/v1/platform/actividad?inmobiliaria=${id}&pagina=${pagina}`) : null,
+      seccion === "estadisticas" ? callApi<Estadisticas>(`/v1/platform/estadisticas?${lapso.consulta}&inmobiliaria=${id}`) : null]);
   } catch (e) { if (e instanceof ApiError && e.status === 404) notFound(); throw e; }
   const activa = t.estado === "activo", baja = t.cliente?.bajaAt, m = t.metricas, base = `/inmobiliarias/${id}`;
   const cuenta = t.suscripcion, sinEstrenar = !t.users.length;
@@ -66,13 +66,11 @@ export default async function Page({ params, searchParams }: { params: Promise<{
     <PlanRequest tenant={t} />
     <DataRequest id={id} solicitud={t.suscripcion.solicitud} correo={t.suscripcion.correo} deBaja={Boolean(baja)} />
     <SectionTabs label="Secciones de la inmobiliaria" items={SECCIONES.map(([valor, title, icon]) => ({ title, icon, href: valor === "resumen" ? base : `${base}?seccion=${valor}`, active: valor === seccion }))} />
-    {seccion === "resumen" && <><Metrics items={[{ label: "Consultas", value: t._count.leads, note: `${suma(m.consultas_mes)} este mes` }, { label: "Propiedades", value: t._count.properties }, { label: "Contratos vigentes", value: m.contratos_vigentes },
+    {seccion === "resumen" && <><Metrics items={[{ label: "Consultas", value: t._count.leads, note: `${m.consultas_mes} este mes` }, { label: "Propiedades", value: t._count.properties }, { label: "Contratos vigentes", value: m.contratos_vigentes },
       { label: "Usuarios", value: t._count.users, note: m.ultimo_ingreso ? `Último ingreso: ${formatDate(m.ultimo_ingreso)}` : "Sin ingresos" }]} />
       <div className="grid items-start gap-6 lg:grid-cols-2"><div className="space-y-6"><ClientData tenant={t} /><Martina t={t} /></div><ClientNotes id={id} notas={t.notasCliente} /></div></>}
     {seccion === "suscripcion" && <div className="grid items-start gap-6 lg:grid-cols-2"><TenantSubscription id={id} nombre={t.nombre} suscripcion={t.suscripcion} /><TenantPlan key={JSON.stringify([t.plan?.id, t.limites, t.funciones])} tenant={t} planes={planes} /></div>}
     {seccion === "usuarios" && <ClientUsers tenant={t} />}
-    {seccion === "uso" && <><Metrics items={[{ label: "Chats con Martina", value: m.chats_mes, note: "Este mes" }, { label: "Pases al equipo", value: suma(m.derivaciones_mes), note: "Este mes" }, { label: "Pedidos de alquileres", value: m.pedidos_mes, note: "Anotados este mes" }, { label: "Tareas abiertas", value: m.tareas_abiertas }]} />
-      <UsoDelPlan uso={m.uso} limites={vigentes(t.plan, t.limites)} /><ConsumoIA meses={m.meses} />
-      <div className="grid gap-6 lg:grid-cols-2"><Distribution title="Consultas por estado" rows={filas(m.consultas)} /><Distribution title="Consultas del mes por canal" rows={filas(m.consultas_mes)} vacio="Sin consultas este mes." /><Distribution title="Propiedades por estado" rows={filas(m.propiedades)} /><Distribution title="Pases al equipo del mes" rows={filas(m.derivaciones_mes, motivos)} vacio="Martina no pasó consultas este mes." /></div></>}
+    {estadisticas && <><div className="flex sm:justify-end"><PeriodSelect valor={lapso.id} ruta={`${base}?seccion=estadisticas`} datos={estadisticas} archivo={`estadisticas-${t.slug}`} /></div><TenantStats t={t} e={estadisticas} /></>}
     {actividad && <Card><CardHeader><CardTitle>Actividad</CardTitle><CardDescription>Lo que hizo la plataforma en esta cuenta.</CardDescription></CardHeader><CardContent className="space-y-5"><ActivityList items={actividad.data} conDestino={false} /><PagesNav base={base} query={{ seccion }} pagina={pagina} paginas={actividad.paginas} /></CardContent></Card>}</>;
 }
