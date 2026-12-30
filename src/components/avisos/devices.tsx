@@ -9,6 +9,7 @@ import { formatDate } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Feedback } from "@/components/feedback";
+import { InstallButton } from "@/components/pwa/install-app";
 
 const IMPEDIMENTO = { iphone: "En iPhone los avisos funcionan desde la app instalada en la pantalla de inicio.", navegador: "Este navegador no admite avisos.", bloqueado: "Bloqueaste los avisos de este sitio. Habilitalos en los ajustes del navegador y volvé a esta pantalla.", servidor: "Falta configurar los avisos push en el servidor." };
 
@@ -30,6 +31,6 @@ export function Devices({ estado }: { estado: EstadoPush }) {
       : <p className="text-sm text-muted-foreground">Todavía no te llegan a ningún dispositivo.</p>}
     {impedimento && <p className="text-sm text-muted-foreground">{IMPEDIMENTO[impedimento]}</p>}
     <Feedback error={error} success={listo} />
-    <div className="flex flex-wrap gap-2"><Button variant="outline" disabled={pending || Boolean(impedimento)} onClick={() => void hacer(activar, "Listo: los avisos van a llegar a este dispositivo.")}>Recibir en este dispositivo</Button>
+    <div className="flex flex-wrap gap-2">{impedimento === "iphone" ? <InstallButton /> : <Button variant="outline" disabled={pending || Boolean(impedimento)} onClick={() => void hacer(activar, "Listo: los avisos van a llegar a este dispositivo.")}>Recibir en este dispositivo</Button>}
       {estado.dispositivos.length > 0 && <Button variant="ghost" disabled={pending} onClick={() => void hacer(() => platformMutation("/v1/push/prueba", "POST", {}), "Mandamos una prueba. Llega en unos segundos.")}>Mandar una prueba</Button>}</div></CardContent></Card>;
 }

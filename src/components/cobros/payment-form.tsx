@@ -10,16 +10,16 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Feedback } from "@/components/feedback";
-import { subirComprobante, TIPOS } from "./receipt";
+import { ReceiptField, subirComprobante } from "./receipt";
 
 /** Importe, moneda y período vienen completos con lo que le toca pagar. */
 export function PaymentForm({ id, nombre, cuenta, ciclo, variant = "default" }: { id: string; nombre: string; cuenta: Cuenta; ciclo: Ciclo; variant?: "default" | "outline" }) {
-  const [open, setOpen] = useState(false), [pending, setPending] = useState(false), [error, setError] = useState<string>(), [registrado, setRegistrado] = useState<string>(); const router = useRouter();
+  const [open, setOpen] = useState(false), [pending, setPending] = useState(false), [error, setError] = useState<string>(), [registrado, setRegistrado] = useState<string>(), [archivo, setArchivo] = useState<File | null>(null); const router = useRouter();
   const periodo = periodoSiguiente(cuenta.vence, ciclo);
-  const cerrar = () => { setOpen(false); setError(undefined); setRegistrado(undefined); router.refresh(); };
+  const cerrar = () => { setOpen(false); setError(undefined); setRegistrado(undefined); setArchivo(null); router.refresh(); };
   async function guardar(event: React.SubmitEvent<HTMLFormElement>) {
     event.preventDefault(); setPending(true); setError(undefined);
-    const { importe, comprobante, ...datos } = Object.fromEntries(new FormData(event.currentTarget)), archivo = comprobante instanceof File && comprobante.size ? comprobante : null;
+    const { importe, ...datos } = Object.fromEntries(new FormData(event.currentTarget));
     let pago = registrado;
     if (!pago) {
       const result = await platformMutation(`/v1/platform/tenants/${id}/pagos`, "POST", { ...datos, importe: Number(importe) });
@@ -39,7 +39,7 @@ export function PaymentForm({ id, nombre, cuenta, ciclo, variant = "default" }: 
       <div className="grid grid-cols-2 gap-3"><div className="space-y-2"><Label htmlFor="pago-fecha">Fecha de pago</Label><Input id="pago-fecha" name="fecha" type="date" required max={hoy()} defaultValue={hoy()} /></div>
         <div className="space-y-2"><Label htmlFor="pago-medio">Medio</Label><Select name="medio" defaultValue="transferencia"><SelectTrigger id="pago-medio" className="w-full"><SelectValue /></SelectTrigger><SelectContent>{MEDIOS.map(([v, texto]) => <SelectItem key={v} value={v}>{texto}</SelectItem>)}</SelectContent></Select></div>
         <div className="space-y-2"><Label htmlFor="pago-desde">Cubre desde</Label><Input id="pago-desde" name="desde" type="date" required defaultValue={periodo.desde} /></div><div className="space-y-2"><Label htmlFor="pago-hasta">Hasta</Label><Input id="pago-hasta" name="hasta" type="date" required defaultValue={periodo.hasta} /></div></div></fieldset>
-      <div className="space-y-2"><Label htmlFor="pago-comprobante">Comprobante</Label><Input id="pago-comprobante" name="comprobante" type="file" accept={TIPOS} /><p className="text-xs text-muted-foreground">PDF o foto, hasta 10 MB. Se puede adjuntar después.</p></div>
+      <div className="space-y-2"><p className="text-sm font-medium">Comprobante</p><ReceiptField archivo={archivo} onChange={setArchivo} /><p className="text-xs text-muted-foreground">PDF o foto, hasta 10 MB. Se puede adjuntar después.</p></div>
       {!registrado && <div className="space-y-2"><Label htmlFor="pago-nota">Nota interna (opcional)</Label><Input id="pago-nota" name="nota" maxLength={300} /></div>}
       <Feedback error={error} /><Button disabled={pending} className="w-full">{pending ? "Guardando…" : registrado ? "Subir el comprobante" : "Registrar pago"}</Button></form></DialogContent></Dialog>;
 }

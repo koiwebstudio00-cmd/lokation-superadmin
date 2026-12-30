@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bell, Banknote, Building2, ChartNoAxesCombined, HeartPulse, History, Layers, LayoutDashboard, Megaphone, ShieldCheck, UserRound, Command, type LucideIcon } from "lucide-react";
+import { Bell, Banknote, Building2, ChartNoAxesCombined, HeartPulse, History, Layers, LayoutDashboard, Megaphone, ShieldCheck, UserRound, type LucideIcon } from "lucide-react";
 import type { Nivel } from "@/lib/api";
 import { NavUser } from "@/components/nav-user";
 import { Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupLabel, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarRail, useSidebar } from "@/components/ui/sidebar";
@@ -13,7 +13,7 @@ export function AppSidebar({ nombre, email, nivel }: { nombre: string; email: st
   const pathname = usePathname(); const { isMobile, setOpenMobile } = useSidebar();
   const close = () => { if (isMobile) setOpenMobile(false); };
   return <Sidebar collapsible="icon" variant="inset"><SidebarHeader><SidebarMenu><SidebarMenuItem><SidebarMenuButton asChild size="lg">
-    <Link href="/" onClick={close}><span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground"><Command className="size-5" /></span>
+    <Link href="/" onClick={close}><img src="/icons/icon.svg" alt="" className="size-9 shrink-0" />
       <span className="grid min-w-0 text-left"><span className="text-lg font-semibold tracking-tight">Cubiko</span><span className="truncate text-xs text-muted-foreground">Administración de plataforma</span></span></Link>
   </SidebarMenuButton></SidebarMenuItem></SidebarMenu></SidebarHeader>
     <SidebarContent><SidebarGroup><SidebarGroupLabel>Plataforma</SidebarGroupLabel><SidebarMenu>{NAV.filter((item) => !item.completo || nivel === "completo").map(item => <SidebarMenuItem key={item.href}>

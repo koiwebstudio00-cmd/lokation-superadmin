@@ -25,13 +25,22 @@ Panel de operadores de Lokation con Next.js, Tailwind CSS y componentes oficiale
 - `/superadministradores` (Equipo y soporte): quiénes entran, con nivel Completo o Soporte, y el contacto que ven las inmobiliarias. La baja es lógica para conservar la auditoría; nadie se suspende, se elimina ni cambia su propio nivel, y siempre queda uno Completo activo. Solo nivel Completo.
 - `/salud`: servicios, canales de cada inmobiliaria, tareas automáticas y lo que falló, con reintento cuando no puede mandarse dos veces. Los problemas en curso aparecen también en Inicio.
 - `/activar-2fa`: lo primero que ve quien todavía no activó la verificación en dos pasos, que es obligatoria.
-- `/perfil`: nombre, contraseña, dos pasos, passkeys y sesiones abiertas.
+- `/perfil`: nombre, contraseña, dos pasos, passkeys, sesiones abiertas e instalación de la app.
 - En la ficha, **Acceso al panel** pide permiso a la inmobiliaria y abre su panel sin poder guardar.
 
 Soporte no ve Cobros, Planes, Equipo, precios ni costo de IA. Las pantallas usan `soloCompleto()` y `me.nivel`; la garantía es la API.
 - `/estadisticas`: por período y comparadas con el anterior, con descarga para Excel. Resumen, comparación entre inmobiliarias y costo de IA con el precio de cada modelo. La ficha de cada inmobiliaria tiene las suyas. No expone contenido privado de leads o conversaciones.
 
 El resumen, listado y estadísticas se actualizan al recuperar foco y cada 45 segundos mientras la pantalla esté visible. El servidor autoriza todas las operaciones; ocultar botones no sustituye los permisos.
+
+## App instalable
+
+`src/app/manifest.ts`, los íconos de `public/icons` y `public/sw.js` permiten instalarla en Android, iPhone y computadoras. En iPhone los avisos push funcionan solo desde la app instalada.
+
+- En el celular hay una barra abajo (`components/mobile-nav.tsx`) con Inicio, Inmobiliarias, Cobros y Notificaciones. Soporte ve Feedback en lugar de Cobros.
+- Al registrar un pago desde el celular se puede sacar la foto del comprobante. Las fotos pesadas se achican antes de subir (`lib/foto.ts`).
+- Sin conexión, la app avisa y deja reintentar. El service worker no guarda páginas ni datos en el dispositivo: no agregarle caché.
+- La instalación y los avisos necesitan HTTPS, salvo en `localhost`.
 
 ## Cambio de contraseña en Mi perfil
 

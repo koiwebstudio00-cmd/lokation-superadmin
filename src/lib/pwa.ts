@@ -1,6 +1,6 @@
-// Utilidades del navegador para los avisos push.
+// Utilidades del navegador para la app instalable y los avisos push.
 // Solo para Client Components: todo esto toca `window`/`navigator`.
-import { useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { sistema } from "./dispositivo";
 
 const sinCambios = () => () => {};
@@ -84,4 +84,56 @@ export async function suscribir(vapidPublicKey: string): Promise<PushSubscriptio
     userVisibleOnly: true,
     applicationServerKey: claveABytes(vapidPublicKey),
   });
+}
+
+// ── Aviso de instalación de Android/Chrome ───────────────────────────────────
+// `beforeinstallprompt` se dispara una sola vez, al cargar: hay que guardarlo
+// apenas llega para poder usarlo cuando el usuario toque "Instalar app".
+
+export interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
+}
+
+let avisoGuardado: BeforeInstallPromptEvent | null = null;
+const oyentes = new Set<() => void>();
+
+export function escucharAvisoInstalacion() {
+  if (typeof window === "undefined") return;
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    avisoGuardado = e as BeforeInstallPromptEvent;
+    oyentes.forEach((f) => f());
+  });
+  window.addEventListener("appinstalled", () => {
+    avisoGuardado = null;
+    oyentes.forEach((f) => f());
+  });
+}
+
+export function avisoInstalacion() {
+  return avisoGuardado;
+}
+
+export function suscribirseAlAviso(f: () => void) {
+  oyentes.add(f);
+  return () => oyentes.delete(f);
+}
+
+export function consumirAvisoInstalacion() {
+  avisoGuardado = null;
+  oyentes.forEach((f) => f());
+}
+
+// ── Conexión ─────────────────────────────────────────────────────────────────
+
+/** El navegador dice que no hay red y el servidor tampoco contesta. */
+export function useSinConexion() {
+  const [cortada, setCortada] = useState(false);
+  useEffect(() => {
+    const revisar = async () => setCortada(!navigator.onLine && !(await fetch("/manifest.webmanifest", { method: "HEAD", cache: "no-store" }).then(() => true, () => false)));
+    void revisar(); window.addEventListener("online", revisar); window.addEventListener("offline", revisar);
+    return () => { window.removeEventListener("online", revisar); window.removeEventListener("offline", revisar); };
+  }, []);
+  return cortada;
 }
