@@ -25,7 +25,7 @@ export const cuando = (e: Envio) => e.estado === "enviado" ? `Enviado el ${forma
 
 export type Automatico = Canales & { tipo: string; nombre: string; tituloOriginal: string; textoOriginal: string; variables: string[]; titulo: string | null; texto: string | null };
 /** Para ver cómo queda un aviso. */
-export const EJEMPLO: Record<string, string> = { inmobiliaria: "Inmobiliaria Centro", fecha: "31/01/2027", importe: "USD 49", usados: "800", limite: "1000", que: "mensajes" };
+export const EJEMPLO: Record<string, string> = { inmobiliaria: "Inmobiliaria Centro", fecha: "31/01/2027", importe: "USD 49", usados: "800", limite: "1000", que: "mensajes", canal: "WhatsApp", cuenta: "+54 9 381 555 1234" };
 export const completar = (texto: string) => texto.replace(/\{(\w+)\}/g, (entero, clave: string) => EJEMPLO[clave] ?? entero);
 
 export type EstadoEntrega = "pendiente" | "enviado" | "entregado" | "abierto" | "fallido";

@@ -5,6 +5,7 @@ import { ApiError, callApi, type TenantDetail } from "@/lib/api";
 import { motivoDeBaja, type PaginaDeActividad } from "@/lib/actividad";
 import { incluye, type Plan } from "@/lib/limites";
 import { periodo, type Estadisticas } from "@/lib/estadisticas";
+import type { CanalDeInmobiliaria } from "@/lib/salud";
 import { siteUrl } from "@/lib/site-url";
 import { CUENTAS, dia } from "@/lib/suscripcion";
 import { formatDate } from "@/lib/utils";
@@ -22,6 +23,7 @@ import { Metrics } from "@/components/metrics";
 import { PageHeading } from "@/components/page-heading";
 import { PagesNav } from "@/components/pages-nav";
 import { PlanRequest } from "@/components/plan-request";
+import { Channels } from "@/components/salud/channels";
 import { SectionTabs } from "@/components/section-tabs";
 import { TenantPlan } from "@/components/tenant-plan";
 import { TenantSubscription } from "@/components/tenant-subscription";
@@ -45,11 +47,12 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const { id } = await params, query = await searchParams; if (!/^[a-f0-9-]{36}$/i.test(id)) notFound();
   const seccion = SECCIONES.find(([valor]) => valor === query.seccion)?.[0] ?? "resumen", pagina = Math.max(1, Math.floor(Number(query.pagina)) || 1);
   const lapso = periodo(query.periodo);
-  let t: TenantDetail, planes: Plan[], actividad: PaginaDeActividad | null, estadisticas: Estadisticas | null;
+  let t: TenantDetail, planes: Plan[], actividad: PaginaDeActividad | null, estadisticas: Estadisticas | null, canales: { data: CanalDeInmobiliaria[] } | null;
   try {
-    [{ tenant: t }, { data: planes }, actividad, estadisticas] = await Promise.all([callApi<{ tenant: TenantDetail }>(`/v1/platform/tenants/${id}`), callApi<{ data: Plan[] }>("/v1/platform/plans"),
+    [{ tenant: t }, { data: planes }, actividad, estadisticas, canales] = await Promise.all([callApi<{ tenant: TenantDetail }>(`/v1/platform/tenants/${id}`), callApi<{ data: Plan[] }>("/v1/platform/plans"),
       seccion === "actividad" ? callApi<PaginaDeActividad>(`/v1/platform/actividad?inmobiliaria=${id}&pagina=${pagina}`) : null,
-      seccion === "estadisticas" ? callApi<Estadisticas>(`/v1/platform/estadisticas?${lapso.consulta}&inmobiliaria=${id}`) : null]);
+      seccion === "estadisticas" ? callApi<Estadisticas>(`/v1/platform/estadisticas?${lapso.consulta}&inmobiliaria=${id}`) : null,
+      seccion === "resumen" ? callApi<{ data: CanalDeInmobiliaria[] }>(`/v1/platform/salud/canales?inmobiliaria=${id}`) : null]);
   } catch (e) { if (e instanceof ApiError && e.status === 404) notFound(); throw e; }
   const activa = t.estado === "activo", baja = t.cliente?.bajaAt, m = t.metricas, base = `/inmobiliarias/${id}`;
   const cuenta = t.suscripcion, sinEstrenar = !t.users.length;
@@ -66,9 +69,9 @@ export default async function Page({ params, searchParams }: { params: Promise<{
     <PlanRequest tenant={t} />
     <DataRequest id={id} solicitud={t.suscripcion.solicitud} correo={t.suscripcion.correo} deBaja={Boolean(baja)} />
     <SectionTabs label="Secciones de la inmobiliaria" items={SECCIONES.map(([valor, title, icon]) => ({ title, icon, href: valor === "resumen" ? base : `${base}?seccion=${valor}`, active: valor === seccion }))} />
-    {seccion === "resumen" && <><Metrics items={[{ label: "Consultas", value: t._count.leads, note: `${m.consultas_mes} este mes` }, { label: "Propiedades", value: t._count.properties }, { label: "Contratos vigentes", value: m.contratos_vigentes },
+    {canales && <><Metrics items={[{ label: "Consultas", value: t._count.leads, note: `${m.consultas_mes} este mes` }, { label: "Propiedades", value: t._count.properties }, { label: "Contratos vigentes", value: m.contratos_vigentes },
       { label: "Usuarios", value: t._count.users, note: m.ultimo_ingreso ? `Último ingreso: ${formatDate(m.ultimo_ingreso)}` : "Sin ingresos" }]} />
-      <div className="grid items-start gap-6 lg:grid-cols-2"><div className="space-y-6"><ClientData tenant={t} /><Martina t={t} /></div><ClientNotes id={id} notas={t.notasCliente} /></div></>}
+      <div className="grid items-start gap-6 lg:grid-cols-2"><div className="space-y-6"><ClientData tenant={t} /><Martina t={t} /></div><div className="space-y-6"><ClientNotes id={id} notas={t.notasCliente} /><Card><CardHeader><CardTitle>Canales</CardTitle></CardHeader><CardContent><Channels canales={canales.data} conNombre={false} /></CardContent></Card></div></div></>}
     {seccion === "suscripcion" && <div className="grid items-start gap-6 lg:grid-cols-2"><TenantSubscription id={id} nombre={t.nombre} suscripcion={t.suscripcion} /><TenantPlan key={JSON.stringify([t.plan?.id, t.limites, t.funciones])} tenant={t} planes={planes} /></div>}
     {seccion === "usuarios" && <ClientUsers tenant={t} />}
     {estadisticas && <><div className="flex sm:justify-end"><PeriodSelect valor={lapso.id} ruta={`${base}?seccion=estadisticas`} datos={estadisticas} archivo={`estadisticas-${t.slug}`} /></div><TenantStats t={t} e={estadisticas} /></>}

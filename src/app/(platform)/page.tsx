@@ -1,8 +1,9 @@
 import Link from "next/link";
-import { ArrowRight, Banknote, CalendarClock, Database, Gauge, Layers, MailWarning, Megaphone, MessageCircle, Moon, Paperclip, Plus } from "lucide-react";
+import { ArrowRight, Banknote, CalendarClock, Database, Gauge, Layers, MailWarning, Megaphone, MessageCircle, Moon, Paperclip, Plus, TriangleAlert } from "lucide-react";
 import { callApi, type Inicio, type Tenant } from "@/lib/api";
 import { diasSinEntrar, SIN_USO } from "@/lib/estadisticas";
 import { LIMITES } from "@/lib/limites";
+import { duracion } from "@/lib/salud";
 import { diasHasta, dinero, hoy, plazo, sumarPorMoneda, textoDeVencimiento, type Transferencia } from "@/lib/suscripcion";
 import { formatDate, waLink } from "@/lib/utils";
 import { LiveRefresh } from "@/app/live-refresh";
@@ -25,6 +26,7 @@ export default async function Page() {
   const porId = new Map(tenants.map((t) => [t.id, t])), ficha = (id: string, seccion?: string) => `/inmobiliarias/${id}${seccion ? `?seccion=${seccion}` : ""}`;
   const vencen = tenants.filter((t) => t.cuenta.estado === "vencida" || (["prueba", "al_dia"].includes(t.cuenta.estado) && diasHasta(t.cuenta.vence!) <= PRONTO)).toSorted((a, b) => a.cuenta.vence!.localeCompare(b.cuenta.vence!));
   const pendientes: Pendiente[] = [
+    ...inicio.incidentes.map((i) => ({ id: "incidente-" + i.id, icon: TriangleAlert, urgente: true, titulo: i.tenant ? `${i.tenant.nombre}: ${i.nombre}` : i.nombre, href: i.tenantId ? "/salud?seccion=canales" : "/salud", detalle: `Hace ${duracion(Date.now() - Date.parse(i.desde))}.`, accion: ir(i.tenantId ? "/salud?seccion=canales" : "/salud", "Ver qué pasa") })),
     ...vencen.map((t) => ({ id: "vence-" + t.id, icon: t.cuenta.estado === "vencida" ? Banknote : CalendarClock, urgente: t.cuenta.estado === "vencida", titulo: `${t.nombre}: ${plazo(t.cuenta.vence!).toLowerCase()}`, href: ficha(t.id, "suscripcion"),
       detalle: textoDeVencimiento(t).replace(/^el/, "El"), accion: <DueActions t={t} transferencia={transferencia} /> })),
     ...inicio.cupos.map((c) => ({ id: `cupo-${c.tenant_id}-${c.clave}`, icon: Gauge, urgente: true, titulo: `${porId.get(c.tenant_id)?.nombre}: cupo completo`, href: ficha(c.tenant_id, "estadisticas"),

@@ -23,6 +23,7 @@ Panel de operadores de Lokation con Next.js, Tailwind CSS y componentes oficiale
 - `/planes`: precio, funciones, límites, clientes e ingreso mensual de cada plan. Se duplican, se archivan y se elige el que va en las altas. Al cambiar condiciones con clientes, se aplica solo a los nuevos o también a los actuales desde una fecha.
 - `/notificaciones`: lo recibido; qué avisos le llegan a cada superadministrador y por dónde, y en qué dispositivos; avisos a las inmobiliarias por campana, correo, push o fijos en el panel (`/notificaciones/nueva`); los automáticos, con su texto; y el historial con reintento. El push usa `public/sw.js`.
 - `/superadministradores`: crear, editar, suspender, reactivar y eliminar operadores. La baja es lógica para conservar la auditoría. No se permite suspender/eliminar la propia cuenta ni dejar la plataforma sin operadores activos.
+- `/salud`: servicios, canales de cada inmobiliaria, tareas automáticas y lo que falló, con reintento cuando no puede mandarse dos veces. Los problemas en curso aparecen también en Inicio.
 - `/perfil`: nombre, cambio/generador de contraseña, 2FA TOTP y passkeys.
 - `/estadisticas`: por período y comparadas con el anterior, con descarga para Excel. Resumen, comparación entre inmobiliarias y costo de IA con el precio de cada modelo. La ficha de cada inmobiliaria tiene las suyas. No expone contenido privado de leads o conversaciones.
 

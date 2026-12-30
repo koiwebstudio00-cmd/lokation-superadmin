@@ -119,7 +119,7 @@ export type TenantDetail = Omit<Tenant, "cliente"> & { metricas: Metricas; suscr
 export type Paso = "ingreso" | "datos" | "propiedades" | "whatsapp" | "plantilla" | "web" | "martina";
 export type Inicio = { invitaciones: { id: string; tenantId: string; email: string; expiresAt: string; tenant: { nombre: string } }[]; sinComprobante: number;
   feedback: { id: string; tenant_id: string; nombre: string; titulo: string; desde: string }[]; cupos: { tenant_id: string; clave: Clave; limite: number }[];
-  puesta: { tenant_id: string; pasos: Partial<Record<Paso, boolean>> }[]; actividad: Actividad[] };
+  puesta: { tenant_id: string; pasos: Partial<Record<Paso, boolean>> }[]; actividad: Actividad[]; incidentes: { id: string; tenantId: string | null; nombre: string; desde: string; tenant: { nombre: string } | null }[] };
 export type Security = { twoFactorEnabled: boolean; recoveryCodesRemaining: number; passkeys: { id: string; nombre: string; createdAt: string }[] };
 
 // ── Sugerencias y reportes (soporte de Koi) ──────────────────────────────────

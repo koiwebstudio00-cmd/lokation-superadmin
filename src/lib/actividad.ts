@@ -14,6 +14,7 @@ const ACCIONES: Record<string, string> = {
   "tenant.datos.descargados": "Copia de datos descargada", "tenant.datos.enviados": "Copia de datos enviada", "tenant.martina.enabled": "Martina habilitada", "tenant.martina.disabled": "Martina deshabilitada",
   "plan.created": "Plan creado", "plan.updated": "Plan actualizado", "plan.deleted": "Plan eliminado", "plan.archivado": "Plan archivado", "plan.activado": "Plan reactivado", "plan.inicial": "Plan elegido para las altas", "tenant.pedido_plan.rechazado": "Pedido de plan rechazado",
   "aviso.enviado": "Aviso enviado", "aviso.programado": "Aviso programado", "aviso.cancelado": "Aviso cancelado", "aviso.automatico": "Aviso automático actualizado", "aviso.reintentado": "Aviso reintentado",
+  "salud.reintento": "Fallas reintentadas",
   "operator.created": "Superadministrador creado", "operator.updated": "Superadministrador actualizado", "operator.deleted": "Superadministrador eliminado",
   "security.password.changed": "Contraseña actualizada", "security.2fa.enabled": "Verificación en dos pasos activada", "security.2fa.disabled": "Verificación en dos pasos desactivada",
   "security.passkey.created": "Passkey registrada", "security.passkey.deleted": "Passkey eliminada"
