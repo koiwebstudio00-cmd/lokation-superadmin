@@ -6,13 +6,14 @@ import { parseSetCookieHeader, toCookieOptions } from "better-auth/cookies";
 import { isGoogleCookie } from "@/lib/google-oauth";
 import { getGoogleAuth } from "@/lib/google-auth";
 
-export type LoginState = { error?: string };
+/** `email`: lo que se escribió, para no pedirlo de nuevo después de un error. */
+export type LoginState = { error?: string; email?: string };
 export async function passwordSignIn(_state: LoginState, form: FormData): Promise<LoginState> {
-  let destination: string;
+  let destination: string; const email = String(form.get("email") ?? "").trim();
   try {
     (await cookies()).delete(pendingCookie);
-    destination = await loginRequest("/v1/auth/login/start", { email: String(form.get("email") ?? "").trim(), password: String(form.get("password") ?? "") });
-  } catch (error) { return { error: error instanceof Error ? error.message : "No se pudo conectar." }; }
+    destination = await loginRequest("/v1/auth/login/start", { email, password: String(form.get("password") ?? "") });
+  } catch (error) { return { email, error: error instanceof Error ? error.message : "No se pudo conectar." }; }
   redirect(destination);
 }
 export async function verifySignIn(_state: LoginState, form: FormData): Promise<LoginState> {

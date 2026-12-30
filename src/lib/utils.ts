@@ -40,12 +40,12 @@ export function formatDate(iso: string) {
  * empieza en `54` y no tiene el `9` justo después, se lo inserta. Números de
  * otros países quedan tal cual (solo se limpian los no-dígitos).
  */
-export function waLink(telefono: string) {
+export function waLink(telefono: string, texto?: string) {
   let d = telefono.replace(/\D/g, "");
   if (d.startsWith("54") && d[2] !== "9") {
     d = "549" + d.slice(2);
   }
-  return `https://wa.me/${d}`;
+  return `https://wa.me/${d}${texto ? `?text=${encodeURIComponent(texto)}` : ""}`;
 }
 
 export function formatDateTime(iso: string) {
@@ -56,5 +56,6 @@ export function formatDateTime(iso: string) {
     year: "numeric",
     hour: "2-digit",
     minute: "2-digit",
+    hourCycle: "h23", // «p. m.» se escribe distinto en el servidor y en el navegador.
   }).format(new Date(iso));
 }

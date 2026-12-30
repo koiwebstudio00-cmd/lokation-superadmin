@@ -9,7 +9,7 @@ export async function proxy(request: NextRequest) {
   if (!request.cookies.has(names.access_token) && refresh && !prefetch) {
     try {
       const response = await fetch(`${(process.env.API_URL ?? "http://localhost:3001").replace(/\/$/, "")}/v1/auth/refresh`, {
-        method: "POST", headers: { Cookie: `refresh_token=${encodeURIComponent(refresh)}` }, cache: "no-store" });
+        method: "POST", headers: { Cookie: `refresh_token=${encodeURIComponent(refresh)}`, "User-Agent": request.headers.get("user-agent") ?? "" }, cache: "no-store" });
       if (response.ok) {
         renewed = sessionCookies(response);
         for (const item of renewed) request.cookies.set(item.name, item.value);
@@ -25,4 +25,4 @@ export async function proxy(request: NextRequest) {
   return response;
 }
 
-export const config = { matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"] };
+export const config = { matcher: ["/((?!_next/static|_next/image|favicon.ico|sw.js|manifest.webmanifest|icons/).*)"] };

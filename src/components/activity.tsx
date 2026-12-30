@@ -1,4 +1,18 @@
-import type { Audit } from "@/lib/api";
-import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
-const labels: Record<string, string> = { "tenant.created": "Inmobiliaria registrada", "tenant.activo": "Inmobiliaria reactivada", "tenant.suspendido": "Inmobiliaria suspendida", "tenant.invitation.renewed": "Invitación renovada", "operator.created": "Superadministrador creado", "operator.updated": "Superadministrador actualizado", "operator.deleted": "Superadministrador eliminado", "security.password.changed": "Contraseña actualizada", "security.2fa.enabled": "2FA activado", "security.2fa.disabled": "2FA desactivado", "security.passkey.created": "Passkey registrada", "security.passkey.deleted": "Passkey eliminada" };
-export function Activity({ activity }: { activity: Audit[] }) { return <Card><CardHeader><CardTitle>Actividad administrativa</CardTitle></CardHeader><CardContent>{activity.length ? <ul className="divide-y">{activity.map(a => <li key={a.id} className="flex flex-col justify-between gap-1 py-3 text-sm sm:flex-row"><span>{labels[a.action] ?? a.action}</span><time className="text-xs text-muted-foreground" dateTime={a.createdAt}>{new Date(a.createdAt).toLocaleString("es-AR", { timeZone: "America/Argentina/Tucuman" })}</time></li>)}</ul> : <p className="text-sm text-muted-foreground">Las nuevas acciones administrativas aparecerán aquí.</p>}</CardContent></Card>; }
+import Link from "next/link";
+import { accion, destino, detalle, type Actividad } from "@/lib/actividad";
+import { formatDateTime } from "@/lib/utils";
+
+export function ActivityList({ items, conDestino = true }: { items: Actividad[]; conDestino?: boolean }) {
+  if (!items.length) return <p className="py-6 text-center text-sm text-muted-foreground">Todavía no hay actividad para mostrar.</p>;
+  return <ul className="divide-y">{items.map((a) => {
+    const hacia = conDestino ? destino(a) : null, { datos, cambios } = detalle(a);
+    return <li key={a.id} className="flex flex-col justify-between gap-1 py-3 text-sm sm:flex-row sm:gap-6">
+      <div className="min-w-0 space-y-1">
+        <p className="font-medium">{accion(a)}{hacia && <>{" · "}{a.action.startsWith("tenant.") && a.destino ? <Link className="hover:underline" href={`/inmobiliarias/${a.targetId}`}>{hacia}</Link> : hacia}</>}</p>
+        {datos && <p className="break-words text-muted-foreground">{datos}</p>}
+        {cambios.map((c) => <p key={c.campo} className="break-words text-muted-foreground">{c.campo}: {c.texto}</p>)}
+      </div>
+      <p className="shrink-0 text-xs text-muted-foreground sm:text-right">{a.actor ?? "Sistema"}<br className="hidden sm:block" /><span className="sm:hidden"> · </span><time dateTime={a.createdAt}>{formatDateTime(a.createdAt)}</time></p>
+    </li>;
+  })}</ul>;
+}

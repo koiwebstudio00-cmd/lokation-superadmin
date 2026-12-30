@@ -4,6 +4,7 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
+  color-scheme: light;
     --sidebar: oklch(0.9602 0.0035 39.4841);
     --sidebar-foreground: oklch(0.1983 0.0101 29.1043);
     --sidebar-primary: oklch(0.7283 0.1633 34.8025);
@@ -60,6 +61,7 @@
 }
 
 .dark {
+  color-scheme: dark;
     --sidebar: oklch(0.1908 0.0077 48.2957);
     --sidebar-foreground: oklch(0.9492 0.0043 17.2335);
     --sidebar-primary: oklch(0.8196 0.0993 35.3390);
