@@ -3,9 +3,9 @@ import { useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight, Building2, Download, Search } from "lucide-react";
 import type { Tenant } from "@/lib/api";
-import { csv, telefono } from "@/lib/csv";
+import { csv, descargar, importe, telefono } from "@/lib/csv";
 import { numero, vigentes } from "@/lib/limites";
-import { CUENTAS, dia } from "@/lib/suscripcion";
+import { CUENTAS, dia, porCiclo } from "@/lib/suscripcion";
 import { formatDate } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -31,13 +31,8 @@ const ORDENES: Record<string, [string, (a: Tenant, b: Tenant) => number]> = {
   sin_uso: ["Sin entrar hace más", (a, b) => texto(a.ultimo_ingreso, b.ultimo_ingreso)], uso: ["Más mensajes", (a, b) => b.mensajes_mes - a.mensajes_mes]
 };
 /** La lista que se está viendo, para Excel. */
-function descargar(tenants: Tenant[]) {
-  const contenido = csv(["Inmobiliaria", "Identificador", "Estado", "Plan", "Suscripción", "Vence", "Responsable", "Teléfono", "Correo", "Propiedades", "Usuarios", "Mensajes del mes", "Último ingreso", "Registrada"],
-    tenants.map((t) => [t.nombre, t.slug, estado(t), t.plan?.nombre ?? "Sin plan", CUENTAS[t.cuenta.estado], t.cuenta.vence ? dia(t.cuenta.vence) : "", t.cliente?.responsable, telefono(t.cliente?.telefono), t.cliente?.email, t._count.properties, t._count.users, t.mensajes_mes, ingreso(t), formatDate(t.createdAt)]));
-  const url = URL.createObjectURL(new Blob([contenido], { type: "text/csv;charset=utf-8" }));
-  Object.assign(document.createElement("a"), { href: url, download: "inmobiliarias.csv" }).click();
-  URL.revokeObjectURL(url);
-}
+const exportar = (tenants: Tenant[]) => descargar("inmobiliarias.csv", csv(["Inmobiliaria", "Identificador", "Estado", "Plan", "Moneda", "Precio", "Paga", "Suscripción", "Vence", "Responsable", "Teléfono", "Correo", "Propiedades", "Usuarios", "Mensajes del mes", "Último ingreso", "Registrada"],
+  tenants.map((t) => [t.nombre, t.slug, estado(t), t.plan?.nombre ?? "Sin plan", t.cuenta.moneda, t.cuenta.precio != null ? importe(t.cuenta.precio) : "", porCiclo(t.ciclo), CUENTAS[t.cuenta.estado], t.cuenta.vence ? dia(t.cuenta.vence) : "", t.cliente?.responsable, telefono(t.cliente?.telefono), t.cliente?.email, t._count.properties, t._count.users, t.mensajes_mes, ingreso(t), formatDate(t.createdAt)])));
 
 export function TenantList({ tenants }: { tenants: Tenant[] }) {
   const [search, setSearch] = useState(""), [filtro, setFiltro] = useState("clientes"), [plan, setPlan] = useState("todos"), [orden, setOrden] = useState("recientes");
@@ -45,7 +40,7 @@ export function TenantList({ tenants }: { tenants: Tenant[] }) {
   const visibles = tenants.filter((t) => `${t.nombre} ${t.slug} ${t.cliente?.responsable ?? ""}`.toLocaleLowerCase().includes(search.toLocaleLowerCase()) && FILTROS[filtro][1](t) && (plan === "todos" || (t.plan?.id ?? "ninguno") === plan)).toSorted(ORDENES[orden][1]);
   const selector = (valor: string, cambiar: (v: string) => void, nombre: string, opciones: (readonly [string, string])[]) => <Select value={valor} onValueChange={cambiar}><SelectTrigger className="w-full" aria-label={nombre}><SelectValue /></SelectTrigger><SelectContent>{opciones.map(([v, t]) => <SelectItem key={v} value={v}>{t}</SelectItem>)}</SelectContent></Select>;
   return <Card><CardContent className="space-y-5"><div className="flex gap-3"><div className="relative flex-1"><Search className="absolute left-3 top-2.5 size-4 text-muted-foreground" /><Input aria-label="Buscar inmobiliaria" placeholder="Buscar por nombre, identificador o responsable…" className="pl-9" value={search} onChange={(e) => setSearch(e.target.value)} /></div>
-      <Button variant="outline" disabled={!visibles.length} onClick={() => descargar(visibles)} aria-label="Exportar la lista a Excel"><Download /><span className="hidden sm:inline">Exportar</span></Button></div>
+      <Button variant="outline" disabled={!visibles.length} onClick={() => exportar(visibles)} aria-label="Exportar la lista a Excel"><Download /><span className="hidden sm:inline">Exportar</span></Button></div>
     <div className="grid gap-3 sm:grid-cols-3">{selector(filtro, setFiltro, "Filtrar por estado", Object.entries(FILTROS).map(([v, [t]]) => [v, t]))}{selector(plan, setPlan, "Filtrar por plan", [["todos", "Todos los planes"], ...planes, ["ninguno", "Sin plan"]])}{selector(orden, setOrden, "Ordenar", Object.entries(ORDENES).map(([v, [t]]) => [v, t]))}</div>
     <p className="text-xs text-muted-foreground">{visibles.length} de {tenants.length} inmobiliarias</p>
     <div className="hidden lg:block"><Table><TableHeader><TableRow><TableHead>Inmobiliaria</TableHead><TableHead>Estado</TableHead><TableHead>Plan</TableHead><TableHead>Suscripción</TableHead><TableHead>Martina</TableHead><TableHead>Mensajes del mes</TableHead><TableHead>Último ingreso</TableHead><TableHead><span className="sr-only">Detalle</span></TableHead></TableRow></TableHeader><TableBody>

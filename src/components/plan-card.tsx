@@ -14,7 +14,7 @@ export const clientesDe = (p: PlanConClientes) => p.tenants.length === 1 ? "1 in
 export function PlanCard({ plan }: { plan: PlanConClientes }) {
   const [accion, setAccion] = useState<Accion>(), [open, setOpen] = useState(false);
   const pedir = (a: Accion) => { setAccion(a); setOpen(true); }, ruta = `/v1/platform/plans/${plan.id}`;
-  const precio = plan.precioMensual ?? plan.precioAnual, anual = plan.precioMensual && plan.precioAnual;
+  const ingreso = ingresoMensual(plan.tenants), precio = plan.precioMensual ?? plan.precioAnual, anual = plan.precioMensual && plan.precioAnual;
   return <Card><CardHeader><CardTitle className="flex flex-wrap items-center gap-2 text-lg">{plan.nombre}{plan.recomendado && <Badge>Recomendado</Badge>}{plan.inicial && <Badge variant="secondary">Se asigna en las altas</Badge>}</CardTitle>
       {plan.descripcion && <CardDescription>{plan.descripcion}</CardDescription>}
       <CardAction><DropdownMenu><DropdownMenuTrigger asChild><Button variant="ghost" size="icon" aria-label={`Más acciones de ${plan.nombre}`}><Ellipsis /></Button></DropdownMenuTrigger><DropdownMenuContent align="end">
@@ -26,6 +26,6 @@ export function PlanCard({ plan }: { plan: PlanConClientes }) {
     <CardContent className="flex-1 space-y-5"><p>{precio ? <><span className="text-2xl font-semibold tracking-tight">{dinero(plan.moneda, precio)}</span><span className="text-sm text-muted-foreground"> {plan.precioMensual ? "por mes" : "por año"}{anual && `, o ${dinero(plan.moneda, plan.precioAnual!)} por año`}</span></> : <span className="text-sm text-muted-foreground">Sin precio</span>}</p>
       <ul className="grid gap-2 text-sm sm:grid-cols-2">{FUNCIONES.map(({ clave, nombre }) => incluye(plan, clave) ? <li key={clave} className="flex items-center gap-2"><Check aria-hidden className="size-4 text-primary" />{nombre}</li> : <li key={clave} className="flex items-center gap-2 text-muted-foreground"><Minus aria-hidden className="size-4" />{nombre}<span className="sr-only">, no incluida</span></li>)}</ul>
       <dl className="divide-y border-y text-sm">{LIMITES.map(({ clave, nombre }) => <div key={clave} className="flex justify-between gap-3 py-2"><dt className="text-muted-foreground">{nombre}</dt><dd className="shrink-0 tabular-nums">{tope(plan.limites[clave])}</dd></div>)}</dl></CardContent>
-    <CardFooter className="flex-wrap justify-between gap-3"><p className="text-sm">{clientesDe(plan)}{ingresoMensual(plan) > 0 && <span className="text-muted-foreground"> · {dinero(plan.moneda, ingresoMensual(plan))} por mes</span>}</p><Button asChild variant="outline" size="sm"><Link href={`/planes/${plan.id}`}><Pencil />Editar</Link></Button></CardFooter>
+    <CardFooter className="flex-wrap justify-between gap-3"><p className="text-sm">{clientesDe(plan)}{ingreso.length > 0 && <span className="text-muted-foreground"> · {ingreso.map((i) => dinero(...i)).join(" y ")} por mes</span>}</p><Button asChild variant="outline" size="sm"><Link href={`/planes/${plan.id}`}><Pencil />Editar</Link></Button></CardFooter>
     {accion && <ConfirmDialog {...accion} open={open} onOpenChange={setOpen} />}</Card>;
 }

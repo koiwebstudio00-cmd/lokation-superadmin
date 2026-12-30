@@ -9,6 +9,12 @@ const celda = (valor: unknown) => {
 export const csv = (encabezado: string[], filas: unknown[][]) =>
   "\uFEFF" + [encabezado, ...filas].map((fila) => fila.map(celda).join(";")).join("\r\n");
 
+export function descargar(nombre: string, contenido: string) {
+  const url = URL.createObjectURL(new Blob([contenido], { type: "text/csv;charset=utf-8" }));
+  Object.assign(document.createElement("a"), { href: url, download: nombre }).click();
+  URL.revokeObjectURL(url);
+}
+
 export const dia = (fecha: string | null | undefined) => fecha?.slice(0, 10).split("-").reverse().join("/") ?? "";
 export const importe = (valor: string | number) =>
   new Intl.NumberFormat("es-AR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(valor));

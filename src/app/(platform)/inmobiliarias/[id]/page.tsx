@@ -69,7 +69,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
     {seccion === "resumen" && <><Metrics items={[{ label: "Consultas", value: t._count.leads, note: `${suma(m.consultas_mes)} este mes` }, { label: "Propiedades", value: t._count.properties }, { label: "Contratos vigentes", value: m.contratos_vigentes },
       { label: "Usuarios", value: t._count.users, note: m.ultimo_ingreso ? `Último ingreso: ${formatDate(m.ultimo_ingreso)}` : "Sin ingresos" }]} />
       <div className="grid items-start gap-6 lg:grid-cols-2"><div className="space-y-6"><ClientData tenant={t} /><Martina t={t} /></div><ClientNotes id={id} notas={t.notasCliente} /></div></>}
-    {seccion === "suscripcion" && <div className="grid items-start gap-6 lg:grid-cols-2"><TenantSubscription id={id} plan={t.plan} suscripcion={t.suscripcion} /><TenantPlan key={JSON.stringify([t.plan?.id, t.limites, t.funciones])} tenant={t} planes={planes} /></div>}
+    {seccion === "suscripcion" && <div className="grid items-start gap-6 lg:grid-cols-2"><TenantSubscription id={id} nombre={t.nombre} suscripcion={t.suscripcion} /><TenantPlan key={JSON.stringify([t.plan?.id, t.limites, t.funciones])} tenant={t} planes={planes} /></div>}
     {seccion === "usuarios" && <ClientUsers tenant={t} />}
     {seccion === "uso" && <><Metrics items={[{ label: "Chats con Martina", value: m.chats_mes, note: "Este mes" }, { label: "Pases al equipo", value: suma(m.derivaciones_mes), note: "Este mes" }, { label: "Pedidos de alquileres", value: m.pedidos_mes, note: "Anotados este mes" }, { label: "Tareas abiertas", value: m.tareas_abiertas }]} />
       <UsoDelPlan uso={m.uso} limites={vigentes(t.plan, t.limites)} /><ConsumoIA meses={m.meses} />

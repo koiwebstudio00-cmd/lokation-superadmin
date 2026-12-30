@@ -10,7 +10,7 @@ const ACCIONES: Record<string, string> = {
   "tenant.datos.actualizados": "Datos del cliente actualizados", "tenant.nota.borrada": "Nota borrada",
   "tenant.invitacion.enviada": "Invitación enviada", "tenant.invitation.renewed": "Invitación renovada", "tenant.invitacion.anulada": "Invitación anulada",
   "tenant.usuario.actualizado": "Usuario actualizado", "tenant.usuario.clave": "Enlace de clave enviado", "tenant.usuario.sesiones": "Sesiones cerradas",
-  "tenant.plan.updated": "Plan o límites actualizados", "tenant.suscripcion.updated": "Período o prueba actualizados", "tenant.pago.registrado": "Pago registrado", "tenant.pago.anulado": "Pago anulado",
+  "tenant.plan.updated": "Plan o límites actualizados", "tenant.suscripcion.updated": "Período o prueba actualizados", "tenant.pago.registrado": "Pago registrado", "tenant.pago.anulado": "Pago anulado", "tenant.pago.comprobante": "Comprobante adjuntado", "tenant.pago.precio": "Precio acordado", "tenant.pago.recordatorio": "Recordatorio de pago enviado", "ajustes.transferencia": "Datos para transferir actualizados",
   "tenant.datos.descargados": "Copia de datos descargada", "tenant.datos.enviados": "Copia de datos enviada", "tenant.martina.enabled": "Martina habilitada", "tenant.martina.disabled": "Martina deshabilitada",
   "plan.created": "Plan creado", "plan.updated": "Plan actualizado", "plan.deleted": "Plan eliminado", "plan.archivado": "Plan archivado", "plan.activado": "Plan reactivado", "plan.inicial": "Plan elegido para las altas", "tenant.pedido_plan.rechazado": "Pedido de plan rechazado",
   "operator.created": "Superadministrador creado", "operator.updated": "Superadministrador actualizado", "operator.deleted": "Superadministrador eliminado",
@@ -18,7 +18,7 @@ const ACCIONES: Record<string, string> = {
   "security.passkey.created": "Passkey registrada", "security.passkey.deleted": "Passkey eliminada"
 };
 const dia = (fecha: unknown) => String(fecha).split("-").reverse().join("/");
-const DATOS: [string, (valor: unknown) => string][] = [["persona", String], ["email", String], ["rol", String], ["plan", (v) => `Plan ${v}`], ["alcance", String], ["importe", String], ["motivo", motivoDeBaja]];
+const DATOS: [string, (valor: unknown) => string][] = [["persona", String], ["email", String], ["rol", String], ["plan", (v) => `Plan ${v}`], ["alcance", String], ["importe", String], ["vence", (v) => `Vencimiento ${dia(v)}`], ["archivo", String], ["porque", String], ["motivo", motivoDeBaja]];
 
 export const accion = (a: Actividad) => ACCIONES[a.action] ?? a.action;
 export const destino = (a: Actividad) => a.destino ?? (typeof a.detalle.inmobiliaria === "string" ? a.detalle.inmobiliaria : null);

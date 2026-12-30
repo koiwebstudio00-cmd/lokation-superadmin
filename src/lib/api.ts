@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import type { Actividad } from "./actividad";
 import type { Clave, Funcion, Funciones, Limites, Plan } from "./limites";
-import type { Cuenta, Suscripcion } from "./suscripcion";
+import type { Ciclo, Cuenta, Suscripcion } from "./suscripcion";
 
 const base = (process.env.API_URL ?? "http://localhost:3001").replace(/\/$/, "");
 export const names = { access_token: "ubikka_sa_access", refresh_token: "ubikka_sa_refresh",
@@ -14,7 +14,7 @@ export type Cliente = { responsable: string | null; telefono: string | null; ema
 export type Tenant = { id: string; nombre: string; slug: string; estado: string;
   sitePublished: boolean; createdAt: string; _count: { users: number; properties: number }; ultimo_ingreso: string | null;
   cliente: Pick<Cliente, "responsable" | "telefono" | "email" | "bajaAt"> | null;
-  plan: Plan | null; limites: Limites; martinaHabilitada: boolean; agentEnabled: boolean; mensajes_mes: number; cuenta: Cuenta; pideDatos: boolean; pidePlan: boolean };
+  plan: Plan | null; limites: Limites; martinaHabilitada: boolean; agentEnabled: boolean; mensajes_mes: number; ciclo: Ciclo; cuenta: Cuenta; pideDatos: boolean; pidePlan: boolean };
 
 export class ApiError extends Error {
   constructor(message: string, public status: number) { super(message); }
@@ -49,14 +49,19 @@ async function send(path: string, options: { method?: string; body?: unknown }) 
     const value = store.get(names[name])?.value;
     return value ? `${name}=${encodeURIComponent(value)}` : null;
   }).filter(Boolean).join("; ");
-  const csrf = store.get(names.csrf_token)?.value;
+  const csrf = store.get(names.csrf_token)?.value, archivo = options.body instanceof ArrayBuffer;
   return fetch(`${base}${path}`, { method: options.method ?? "GET", cache: "no-store",
     headers: { Accept: "application/json", ...(cookie ? { Cookie: cookie } : {}),
       ...(csrf ? { "X-CSRF-Token": csrf } : {}),
-      ...(options.body !== undefined ? { "Content-Type": "application/json" } : {}) },
-    body: options.body === undefined ? undefined : JSON.stringify(options.body) });
+      ...(options.body !== undefined ? { "Content-Type": archivo ? "application/octet-stream" : "application/json" } : {}) },
+    body: options.body === undefined ? undefined : archivo ? options.body as ArrayBuffer : JSON.stringify(options.body) });
 }
 
+/** Sube un archivo tal cual. */
+export async function upload(path: string, archivo: ArrayBuffer) {
+  const response = await send(path, { method: "POST", body: archivo });
+  if (!response.ok) throw new ApiError(((await response.json().catch(() => null)) as { error?: { message?: string } } | null)?.error?.message ?? "No pudimos subir el archivo.", response.status);
+}
 /** Un archivo. */
 export async function download(path: string) {
   const response = await send(path, {});

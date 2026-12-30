@@ -1,3 +1,5 @@
+import type { Ciclo, Cuenta } from "./suscripcion";
+
 export type Clave = "propiedades" | "usuarios" | "canales" | "mensajes_ia" | "seguimientos" | "contratos_ia" | "espacio_mb";
 /** Ausente: en una inmobiliaria sigue al plan. `null`: sin límite. */
 export type Limites = Partial<Record<Clave, number | null>>;
@@ -5,7 +7,7 @@ export type Funcion = "martina" | "alquileres" | "web" | "plantillas";
 export type Funciones = Partial<Record<Funcion, boolean>>;
 export type Plan = { id: string; nombre: string; descripcion: string | null; limites: Limites; funciones: Funciones; moneda: string; precioMensual: string | null; precioAnual: string | null;
   orden: number; recomendado: boolean; inicial: boolean; archivadoAt: string | null; reemplazadoPor: string | null };
-export type PlanConClientes = Plan & { tenants: { id: string; nombre: string; estado: string; ciclo: "mensual" | "anual" }[] };
+export type PlanConClientes = Plan & { tenants: ({ id: string; nombre: string; ciclo: Ciclo } & Cuenta)[] };
 
 export const LIMITES: { clave: Clave; nombre: string; ayuda: string }[] = [
   { clave: "propiedades", nombre: "Propiedades", ayuda: "Todo el inventario cargado, incluidos borradores y alquileres." },
