@@ -13,12 +13,13 @@ const ACCIONES: Record<string, string> = {
   "tenant.plan.updated": "Plan o límites actualizados", "tenant.suscripcion.updated": "Período o prueba actualizados", "tenant.pago.registrado": "Pago registrado", "tenant.pago.anulado": "Pago anulado", "tenant.pago.comprobante": "Comprobante adjuntado", "tenant.pago.precio": "Precio acordado", "tenant.pago.recordatorio": "Recordatorio de pago enviado", "ajustes.transferencia": "Datos para transferir actualizados", "ajustes.precio_ia": "Precio de IA cargado", "ajustes.precio_ia.borrado": "Precio de IA borrado",
   "tenant.datos.descargados": "Copia de datos descargada", "tenant.datos.enviados": "Copia de datos enviada", "tenant.martina.enabled": "Martina habilitada", "tenant.martina.disabled": "Martina deshabilitada",
   "plan.created": "Plan creado", "plan.updated": "Plan actualizado", "plan.deleted": "Plan eliminado", "plan.archivado": "Plan archivado", "plan.activado": "Plan reactivado", "plan.inicial": "Plan elegido para las altas", "tenant.pedido_plan.rechazado": "Pedido de plan rechazado",
+  "aviso.enviado": "Aviso enviado", "aviso.programado": "Aviso programado", "aviso.cancelado": "Aviso cancelado", "aviso.automatico": "Aviso automático actualizado", "aviso.reintentado": "Aviso reintentado",
   "operator.created": "Superadministrador creado", "operator.updated": "Superadministrador actualizado", "operator.deleted": "Superadministrador eliminado",
   "security.password.changed": "Contraseña actualizada", "security.2fa.enabled": "Verificación en dos pasos activada", "security.2fa.disabled": "Verificación en dos pasos desactivada",
   "security.passkey.created": "Passkey registrada", "security.passkey.deleted": "Passkey eliminada"
 };
 const dia = (fecha: unknown) => String(fecha).split("-").reverse().join("/");
-const DATOS: [string, (valor: unknown) => string][] = [["persona", String], ["email", String], ["rol", String], ["plan", (v) => `Plan ${v}`], ["alcance", String], ["importe", String], ["vence", (v) => `Vencimiento ${dia(v)}`], ["archivo", String], ["modelo", String], ["porque", String], ["motivo", motivoDeBaja]];
+const DATOS: [string, (valor: unknown) => string][] = [["titulo", String], ["canal", String], ["persona", String], ["email", String], ["rol", String], ["plan", (v) => `Plan ${v}`], ["alcance", String], ["importe", String], ["vence", (v) => `Vencimiento ${dia(v)}`], ["archivo", String], ["modelo", String], ["porque", String], ["motivo", motivoDeBaja]];
 
 export const accion = (a: Actividad) => ACCIONES[a.action] ?? a.action;
 export const destino = (a: Actividad) => a.destino ?? (typeof a.detalle.inmobiliaria === "string" ? a.detalle.inmobiliaria : null);

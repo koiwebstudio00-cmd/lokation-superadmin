@@ -18,7 +18,8 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar";
-import { signOut } from "@/app/actions";
+import { platformMutation, signOut } from "@/app/actions";
+import { suscripcionActual } from "@/lib/pwa";
 import { cn } from "@/lib/utils";
 
 /**
@@ -36,6 +37,13 @@ function iniciales(nombre: string) {
     .join("");
 }
 
+/** Al salir, los avisos dejan de llegar a este dispositivo. */
+async function quitarEsteDispositivo() {
+  try {
+    const actual = await suscripcionActual(); if (!actual) return;
+    await actual.unsubscribe(); await platformMutation("/v1/push/dispositivos/baja", "POST", { endpoint: actual.endpoint });
+  } catch { /* Sin avisos en este navegador: no hay nada que quitar. */ }
+}
 export function NavUser({ nombre, email }: { nombre: string; email: string }) {
   const { isMobile, setOpenMobile } = useSidebar();
 
@@ -107,7 +115,7 @@ export function NavUser({ nombre, email }: { nombre: string; email: string }) {
               se dispara. Como `signOut` redirige a /login, el sidebar se
               desmonta solo; no hace falta cerrarlo a mano.
             */}
-            <form action={signOut}>
+            <form action={async () => { await quitarEsteDispositivo(); await signOut(); }}>
               <button
                 type="submit"
                 className={cn(

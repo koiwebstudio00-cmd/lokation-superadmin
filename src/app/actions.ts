@@ -47,6 +47,7 @@ const RUTAS = [
   `platform/(?:operators|plans)(?:/${ID})?`, `platform/plans/${ID}/estado`,
   "platform/security(?:/(?:password|2fa/(?:setup|enable|disable)|passkeys/(?:options|verify|remove)))?",
   `platform/tenants/${ID}(?:/(?:cliente|baja|notas(?:/${ID})?|invitaciones(?:/${ID})?|usuarios/${ID}(?:/(?:clave|sesiones))?|pagos(?:/${ID}/anular)?|datos/enviar|pedido-plan/rechazar|precio|recordatorio))?`, "platform/transferencia", "platform/precios-ia",
+  `platform/avisos/(?:preferencias/[a-z_]+|automaticos/[a-z_0-9]+|envios(?:/${ID}/cancelar)?|historial/(?:correo|push)/${ID}/reintentar)`, `push/(?:prueba|dispositivos(?:/(?:baja|${ID}))?)`,
   `tenants/${ID}`, "users/me"
 ].map((ruta) => new RegExp(`^/v1/${ruta}$`));
 export async function platformMutation(path: string, method: "POST" | "PUT" | "PATCH" | "DELETE", body: unknown) {
