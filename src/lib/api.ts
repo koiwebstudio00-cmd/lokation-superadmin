@@ -1,4 +1,6 @@
-import { cookies } from "next/headers";
+import { cache } from "react";
+import { cookies, headers } from "next/headers";
+import { redirect } from "next/navigation";
 import type { Actividad } from "./actividad";
 import type { Clave, Funcion, Funciones, Limites, Plan } from "./limites";
 import type { Ciclo, Cuenta, Suscripcion } from "./suscripcion";
@@ -8,7 +10,10 @@ export const names = { access_token: "ubikka_sa_access", refresh_token: "ubikka_
   csrf_token: "ubikka_sa_csrf" } as const;
 type ApiName = keyof typeof names;
 export type Operator = { id: string; nombre: string; email: string; estado: string; createdAt: string };
-export type Me = Pick<Operator, "id" | "nombre" | "email"> & { rol: string };
+/** Soporte atiende a las inmobiliarias, sin pagos, planes, altas, bajas ni equipo. */
+export type Nivel = "completo" | "soporte";
+export type Superadministrador = Operator & { nivel: Nivel; dosPasos: boolean; ultimo_ingreso: string | null; sesiones: number };
+export type Me = Pick<Operator, "id" | "nombre" | "email"> & { rol: string; nivel: Nivel; falta2fa: boolean };
 /** Solo de la plataforma. */
 export type Cliente = { responsable: string | null; telefono: string | null; email: string | null; origen: string | null; bajaAt: string | null; bajaMotivo: string | null; bajaDetalle: string | null };
 export type Tenant = { id: string; nombre: string; slug: string; estado: string;
@@ -76,22 +81,13 @@ export async function callApi<T>(path: string, options: { method?: string; body?
   return data;
 }
 
-export async function login(email: string, password: string, otp?: string) {
-  const response = await fetch(`${base}/v1/auth/login`, { method: "POST", cache: "no-store",
-    headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, password, otp }) });
-  const data = await response.json().catch(() => ({})) as { user?: { rol: string }; error?: { message?: string } };
-  if (!response.ok) throw new ApiError(data.error?.message ?? "No pudimos iniciar sesión.", response.status);
-  if (data.user?.rol !== "super_admin") throw new ApiError("Esta cuenta no es operadora de Cubiko.", 403);
-  await saveSession(response);
-}
-
 export async function logout() {
   await callApi("/v1/auth/logout", { method: "POST", body: {} }).catch(() => undefined);
   const store = await cookies();
   for (const name of Object.values(names)) store.delete(name);
 }
 
-export async function getMe() {
+export const getMe = cache(async () => {
   try {
     const data = await callApi<{ user: Me }>("/v1/auth/me");
     return data.user.rol === "super_admin" ? data.user : null;
@@ -99,10 +95,16 @@ export async function getMe() {
     if (error instanceof ApiError && [401, 403].includes(error.status)) return null;
     throw error;
   }
+});
+/** Para las pantallas que Soporte no usa. La API lo rechaza igual. */
+export async function soloCompleto() {
+  if ((await getMe())?.nivel === "soporte") redirect("/");
 }
+/** El navegador de la persona, para reconocer la sesión en su perfil. */
+export const navegador = async () => ({ "Content-Type": "application/json", "User-Agent": (await headers()).get("user-agent") ?? "" });
 
 export async function publicApi<T>(path: string, body: unknown, session = false): Promise<T> {
-  const response = await fetch(`${base}${path}`, { method: "POST", cache: "no-store", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const response = await fetch(`${base}${path}`, { method: "POST", cache: "no-store", headers: await navegador(), body: JSON.stringify(body) });
   const data = await response.json();
   if (!response.ok) throw new ApiError(data.error?.message ?? "La operación falló.", response.status);
   if (session) await saveSession(response);
@@ -120,7 +122,10 @@ export type Paso = "ingreso" | "datos" | "propiedades" | "whatsapp" | "plantilla
 export type Inicio = { invitaciones: { id: string; tenantId: string; email: string; expiresAt: string; tenant: { nombre: string } }[]; sinComprobante: number;
   feedback: { id: string; tenant_id: string; nombre: string; titulo: string; desde: string }[]; cupos: { tenant_id: string; clave: Clave; limite: number }[];
   puesta: { tenant_id: string; pasos: Partial<Record<Paso, boolean>> }[]; actividad: Actividad[]; incidentes: { id: string; tenantId: string | null; nombre: string; desde: string; tenant: { nombre: string } | null }[] };
-export type Security = { twoFactorEnabled: boolean; recoveryCodesRemaining: number; passkeys: { id: string; nombre: string; createdAt: string }[] };
+export type Security = { twoFactorEnabled: boolean; recoveryCodesRemaining: number; passkeys: { id: string; nombre: string; createdAt: string }[];
+  sesiones: { id: string; userAgent: string | null; iniciadaAt: string; createdAt: string; actual: boolean }[] };
+export type Contacto = { whatsapp?: string; correo?: string; horario?: string };
+export type AccesoSoporte = { id: string; hasta: string; cortadoAt: string | null; createdAt: string; administrador: { nombre: string }; entradas: { id: string; operador: string; createdAt: string }[] };
 
 // ── Sugerencias y reportes (soporte de Koi) ──────────────────────────────────
 export type FeedbackTipo = "sugerencia" | "problema" | "error";

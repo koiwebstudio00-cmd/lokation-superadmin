@@ -1,4 +1,4 @@
-import { callApi, type Tenant } from "@/lib/api";
+import { callApi, soloCompleto, type Tenant } from "@/lib/api";
 import { diasHasta, dinero, hoy, ingresoMensual, MEDIOS, sumarPorMoneda, type PagoDeCliente, type Transferencia } from "@/lib/suscripcion";
 import { LiveRefresh } from "@/app/live-refresh";
 import { DueList } from "@/components/cobros/due-list";
@@ -12,6 +12,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 type Totales = { moneda: string; importe: string; cantidad: number }[];
 const monto = (totales: [string, number][]) => ({ value: totales[0] ? dinero(...totales[0]) : "0", note: totales.slice(1).map((t) => dinero(...t)).join(" · ") });
 export default async function Page({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
+  await soloCompleto();
   const p = await searchParams, mes = p.mes === "todos" ? "todos" : /^\d{4}-(0[1-9]|1[0-2])$/.test(p.mes ?? "") ? p.mes! : hoy().slice(0, 7);
   const filtros = { mes, medio: MEDIOS.find(([v]) => v === p.medio)?.[0], moneda: ["USD", "ARS"].find((m) => m === p.moneda), ver: ["sin_comprobante", "anulados"].find((v) => v === p.ver) };
   const query = new URLSearchParams(Object.entries({ ...filtros, mes: mes === "todos" ? undefined : mes }).filter((e): e is [string, string] => Boolean(e[1])));

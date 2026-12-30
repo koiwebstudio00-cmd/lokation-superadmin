@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ArrowUpRight, Building2, Download, Search } from "lucide-react";
 import type { Tenant } from "@/lib/api";
 import { csv, descargar, importe, telefono } from "@/lib/csv";
-import { numero, vigentes } from "@/lib/limites";
+import { numero, planesDe, vigentes } from "@/lib/limites";
 import { CUENTAS, dia, porCiclo } from "@/lib/suscripcion";
 import { formatDate } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
@@ -36,7 +36,7 @@ const exportar = (tenants: Tenant[]) => descargar("inmobiliarias.csv", csv(["Inm
 
 export function TenantList({ tenants }: { tenants: Tenant[] }) {
   const [search, setSearch] = useState(""), [filtro, setFiltro] = useState("clientes"), [plan, setPlan] = useState("todos"), [orden, setOrden] = useState("recientes");
-  const planes = [...new Map(tenants.flatMap((t) => t.plan ? [[t.plan.id, t.plan.nombre] as const] : []))];
+  const planes = planesDe(tenants);
   const visibles = tenants.filter((t) => `${t.nombre} ${t.slug} ${t.cliente?.responsable ?? ""}`.toLocaleLowerCase().includes(search.toLocaleLowerCase()) && FILTROS[filtro][1](t) && (plan === "todos" || (t.plan?.id ?? "ninguno") === plan)).toSorted(ORDENES[orden][1]);
   const selector = (valor: string, cambiar: (v: string) => void, nombre: string, opciones: (readonly [string, string])[]) => <Select value={valor} onValueChange={cambiar}><SelectTrigger className="w-full" aria-label={nombre}><SelectValue /></SelectTrigger><SelectContent>{opciones.map(([v, t]) => <SelectItem key={v} value={v}>{t}</SelectItem>)}</SelectContent></Select>;
   return <Card><CardContent className="space-y-5"><div className="flex gap-3"><div className="relative flex-1"><Search className="absolute left-3 top-2.5 size-4 text-muted-foreground" /><Input aria-label="Buscar inmobiliaria" placeholder="Buscar por nombre, identificador o responsable…" className="pl-9" value={search} onChange={(e) => setSearch(e.target.value)} /></div>

@@ -2,18 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { ApiError, callApi, getMe, login, logout, publicApi } from "../lib/api";
+import { ApiError, callApi, getMe, logout, publicApi } from "../lib/api";
 
 export type FormState = { error?: string; success?: string; invitationUrl?: string };
 const message = (error: unknown) => error instanceof ApiError ? error.message : "No pudimos conectar con el backend.";
-
-export async function signIn(_state: FormState, formData: FormData): Promise<FormState> {
-  const email = String(formData.get("email") ?? "").trim();
-  const password = String(formData.get("password") ?? "");
-  if (!email || !password) return { error: "Completá email y contraseña." };
-  try { await login(email, password, String(formData.get("otp") ?? "") || undefined); } catch (error) { return { error: message(error) }; }
-  redirect("/");
-}
 
 export async function signOut() {
   await logout();
@@ -44,9 +36,9 @@ export async function createTenant(_state: FormState, formData: FormData): Promi
 
 const ID = "[a-f0-9-]{36}";
 const RUTAS = [
-  `platform/(?:operators|plans)(?:/${ID})?`, `platform/plans/${ID}/estado`,
-  "platform/security(?:/(?:password|2fa/(?:setup|enable|disable)|passkeys/(?:options|verify|remove)))?",
-  `platform/tenants/${ID}(?:/(?:cliente|baja|notas(?:/${ID})?|invitaciones(?:/${ID})?|usuarios/${ID}(?:/(?:clave|sesiones))?|pagos(?:/${ID}/anular)?|datos/enviar|pedido-plan/rechazar|precio|recordatorio))?`, "platform/transferencia", "platform/precios-ia", "platform/salud/(?:revisar|fallas/reintentar)",
+  `platform/(?:operators|plans)(?:/${ID})?`, `platform/operators/${ID}/sesiones`, "platform/soporte/contacto", `platform/plans/${ID}/estado`,
+  "platform/security/(?:password|2fa/(?:setup|enable)|passkeys/(?:options|verify|remove)|sesiones/cerrar)",
+  `platform/tenants/${ID}(?:/(?:cliente|baja|notas(?:/${ID})?|invitaciones(?:/${ID})?|usuarios/${ID}(?:/(?:clave|sesiones))?|pagos(?:/${ID}/anular)?|datos/enviar|pedido-plan/rechazar|precio|recordatorio|soporte/(?:pedir|entrar)))?`, "platform/transferencia", "platform/precios-ia", "platform/salud/(?:revisar|fallas/reintentar)",
   `platform/avisos/(?:preferencias/[a-z_]+|automaticos/[a-z_0-9]+|envios(?:/${ID}/cancelar)?|historial/(?:correo|push)/${ID}/reintentar)`, `push/(?:prueba|dispositivos(?:/(?:baja|${ID}))?)`,
   `tenants/${ID}`, "users/me"
 ].map((ruta) => new RegExp(`^/v1/${ruta}$`));

@@ -6,6 +6,7 @@ import { platformMutation } from "@/app/actions";
 import { alcanceDe } from "@/app/notification-actions";
 import type { Tenant } from "@/lib/api";
 import { CANALES, CLASES, CUENTAS_QUE_RECIBEN, type Clase, type Destino } from "@/lib/avisos";
+import { planesDe } from "@/lib/limites";
 import { CUENTAS, hoy, sumar } from "@/lib/suscripcion";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -23,7 +24,7 @@ const DESTINOS = [["todas", "Todas"], ["plan", "Por plan"], ["cuenta", "Por esta
 const AYUDA = { campana: "En el panel, arriba a la derecha.", correo: "A la casilla con la que entran.", push: "En los dispositivos que tengan activados." };
 const plural = (n: number, uno: string, varios: string) => `${n.toLocaleString("es-AR")} ${n === 1 ? uno : varios}`;
 
-export function MessageForm({ tenants, planes }: { tenants: Tenant[]; planes: { id: string; nombre: string }[] }) {
+export function MessageForm({ tenants }: { tenants: Tenant[] }) {
   const router = useRouter(), [pending, setPending] = useState(false), [error, setError] = useState<string>();
   const [clase, setClase] = useState<Clase>("novedad"), [titulo, setTitulo] = useState(""), [texto, setTexto] = useState("");
   const [a, setA] = useState<Destino["a"]>("todas"), [valores, setValores] = useState<string[]>([]), [buscar, setBuscar] = useState(""), [equipo, setEquipo] = useState(false);
@@ -38,7 +39,7 @@ export function MessageForm({ tenants, planes }: { tenants: Tenant[]; planes: { 
     const timer = setTimeout(() => void alcanceDe(...JSON.parse(clave) as [Destino, boolean]).then((r) => { if (r) setAlcance({ clave, ...r }); }), 300);
     return () => clearTimeout(timer);
   }, [clave, vacio]);
-  const opciones: [string, string][] = a === "plan" ? planes.map((p) => [p.id, p.nombre]) : a === "cuenta" ? CUENTAS_QUE_RECIBEN.map((c) => [c, CUENTAS[c]])
+  const opciones: [string, string][] = a === "plan" ? planesDe(tenants).map(([id, nombre]) => [id, nombre]) : a === "cuenta" ? CUENTAS_QUE_RECIBEN.map((c) => [c, CUENTAS[c]])
     : tenants.filter((t) => t.estado === "activo" && t.nombre.toLowerCase().includes(buscar.trim().toLowerCase())).map((t) => [t.id, t.nombre]);
   const nadie = alcance?.clave === clave && !alcance.personas, sinCanal = !fijo && !Object.values(canales).some(Boolean);
 

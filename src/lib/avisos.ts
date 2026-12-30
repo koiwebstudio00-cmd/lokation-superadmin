@@ -17,7 +17,7 @@ export type Envio = Canales & { id: string; clase: Clase; titulo: string; texto:
   estado: "programado" | "enviado" | "cancelado"; inmobiliarias: number | null; personas: number | null; por: string | null; entregas: { canal: Canal; total: number; abiertos: number; fallidos: number }[] };
 export function textoDeDestino(d: Destino, nombres: Map<string, string>) {
   if (d.a === "todas") return "Todas las inmobiliarias";
-  const lista = d.valores.map((v) => d.a === "cuenta" ? CUENTAS[v as EstadoCuenta].toLowerCase() : nombres.get(v) ?? "una que ya no existe");
+  const lista = d.valores.map((v) => d.a === "cuenta" ? CUENTAS[v as EstadoCuenta].toLowerCase() : nombres.get(v) ?? (d.a === "plan" ? "que ya nadie tiene" : "una que ya no existe"));
   const texto = lista.length > 3 ? `${lista.slice(0, 3).join(", ")} y ${lista.length - 3} más` : lista.join(", ");
   return d.a === "plan" ? `Plan ${texto}` : d.a === "cuenta" ? `Cuentas: ${texto}` : texto;
 }

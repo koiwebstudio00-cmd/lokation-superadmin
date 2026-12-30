@@ -1,10 +1,10 @@
 import "server-only";
 import { cookies } from "next/headers";
-import { saveSession } from "@/lib/api";
+import { navegador, saveSession } from "@/lib/api";
 
 export const pendingCookie = "ubikka_sa_google_pending_2fa";
 export async function loginRequest(path: "/v1/auth/login/start" | "/v1/auth/login/verify" | "/v1/auth/google", body: Record<string, unknown>) {
-  const response = await fetch(`${(process.env.API_URL ?? "http://localhost:3001").replace(/\/$/, "")}${path}`, { method: "POST", cache: "no-store", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...body, panel: "superadmin" }) });
+  const response = await fetch(`${(process.env.API_URL ?? "http://localhost:3001").replace(/\/$/, "")}${path}`, { method: "POST", cache: "no-store", headers: await navegador(), body: JSON.stringify({ ...body, panel: "superadmin" }) });
   const data = await response.json();
   if (!response.ok) throw new Error(data.error?.message ?? "No se pudo iniciar sesión.");
   const store = await cookies();

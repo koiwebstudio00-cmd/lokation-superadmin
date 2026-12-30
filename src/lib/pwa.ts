@@ -1,6 +1,7 @@
 // Utilidades del navegador para los avisos push.
 // Solo para Client Components: todo esto toca `window`/`navigator`.
 import { useSyncExternalStore } from "react";
+import { sistema } from "./dispositivo";
 
 const sinCambios = () => () => {};
 
@@ -42,13 +43,8 @@ export function soportaPush(): boolean {
 
 /** Nombre corto para reconocer el dispositivo en el perfil. */
 export function etiquetaDispositivo(): string {
-  const ua = navigator.userAgent;
-  if (/iPhone|iPod/.test(ua)) return "iPhone";
-  if (esIOS()) return "iPad";
-  if (/Android/.test(ua)) return /Mobile/.test(ua) ? "Celular Android" : "Tablet Android";
-  if (/Mac/.test(ua)) return "Mac";
-  if (/Windows/.test(ua)) return "Computadora Windows";
-  return "Navegador";
+  const nombre = sistema(navigator.userAgent);
+  return (nombre === "Mac" && esIOS() ? "iPad" : nombre) ?? "Navegador";
 }
 
 /** La clave VAPID viaja en base64url; pushManager.subscribe la pide en bytes. */

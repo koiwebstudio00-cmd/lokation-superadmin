@@ -30,3 +30,5 @@ export const incluye = (plan: Pick<Plan, "funciones"> | null | undefined, funcio
 export const vigentes = (plan: Plan | null, propios: Limites): Limites => ({ ...plan?.limites, ...propios });
 export const numero = (n: number) => n.toLocaleString("es-AR");
 export const tope = (n: number | null | undefined) => n == null ? "Sin límite" : n === 0 ? "No incluido" : numero(n);
+/** Los planes que tiene alguien, sin repetir. */
+export const planesDe = (tenants: { plan: Pick<Plan, "id" | "nombre"> | null }[]) => [...new Map(tenants.flatMap((t) => t.plan ? [[t.plan.id, t.plan.nombre] as const] : []))];

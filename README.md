@@ -22,9 +22,13 @@ Panel de operadores de Lokation con Next.js, Tailwind CSS y componentes oficiale
 - `/cobros`: vencidas y próximas a vencer, con pago, recordatorio y mensaje de WhatsApp a mano; pagos de todas las inmobiliarias con filtros, totales por moneda y Excel; datos para transferir. El comprobante se sube y se abre por `/inmobiliarias/[id]/pagos/[pago]/comprobante`, que pasa por la API.
 - `/planes`: precio, funciones, límites, clientes e ingreso mensual de cada plan. Se duplican, se archivan y se elige el que va en las altas. Al cambiar condiciones con clientes, se aplica solo a los nuevos o también a los actuales desde una fecha.
 - `/notificaciones`: lo recibido; qué avisos le llegan a cada superadministrador y por dónde, y en qué dispositivos; avisos a las inmobiliarias por campana, correo, push o fijos en el panel (`/notificaciones/nueva`); los automáticos, con su texto; y el historial con reintento. El push usa `public/sw.js`.
-- `/superadministradores`: crear, editar, suspender, reactivar y eliminar operadores. La baja es lógica para conservar la auditoría. No se permite suspender/eliminar la propia cuenta ni dejar la plataforma sin operadores activos.
+- `/superadministradores` (Equipo y soporte): quiénes entran, con nivel Completo o Soporte, y el contacto que ven las inmobiliarias. La baja es lógica para conservar la auditoría; nadie se suspende, se elimina ni cambia su propio nivel, y siempre queda uno Completo activo. Solo nivel Completo.
 - `/salud`: servicios, canales de cada inmobiliaria, tareas automáticas y lo que falló, con reintento cuando no puede mandarse dos veces. Los problemas en curso aparecen también en Inicio.
-- `/perfil`: nombre, cambio/generador de contraseña, 2FA TOTP y passkeys.
+- `/activar-2fa`: lo primero que ve quien todavía no activó la verificación en dos pasos, que es obligatoria.
+- `/perfil`: nombre, contraseña, dos pasos, passkeys y sesiones abiertas.
+- En la ficha, **Acceso al panel** pide permiso a la inmobiliaria y abre su panel sin poder guardar.
+
+Soporte no ve Cobros, Planes, Equipo, precios ni costo de IA. Las pantallas usan `soloCompleto()` y `me.nivel`; la garantía es la API.
 - `/estadisticas`: por período y comparadas con el anterior, con descarga para Excel. Resumen, comparación entre inmobiliarias y costo de IA con el precio de cada modelo. La ficha de cada inmobiliaria tiene las suyas. No expone contenido privado de leads o conversaciones.
 
 El resumen, listado y estadísticas se actualizan al recuperar foco y cada 45 segundos mientras la pantalla esté visible. El servidor autoriza todas las operaciones; ocultar botones no sustituye los permisos.

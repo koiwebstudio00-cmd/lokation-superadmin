@@ -2,7 +2,7 @@ import Link from "next/link";
 import { BellRing, History, Inbox, Plus, Repeat, Send } from "lucide-react";
 import { callApi, type Tenant } from "@/lib/api";
 import { CANALES, ESTADOS, type Automatico, type Envio, type EstadoPush, type Historial, type Preferencia } from "@/lib/avisos";
-import type { PlanConClientes } from "@/lib/limites";
+import { planesDe } from "@/lib/limites";
 import { AutomaticList } from "@/components/avisos/automatic-list";
 import { Devices } from "@/components/avisos/devices";
 import { HistoryList } from "@/components/avisos/history-list";
@@ -27,8 +27,8 @@ async function MisAvisos() {
   return <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]"><Preferences tipos={tipos} correo={correo} /><Devices estado={push} /></div>;
 }
 async function Enviar() {
-  const [{ data: envios }, { data: tenants }, { data: planes }] = await Promise.all([callApi<{ data: Envio[] }>("/v1/platform/avisos/envios"), callApi<{ data: Tenant[] }>("/v1/tenants"), callApi<{ data: PlanConClientes[] }>("/v1/platform/plans")]);
-  return <MessageList envios={envios} nombres={new Map([...tenants, ...planes].map((x) => [x.id, x.nombre]))} />;
+  const [{ data: envios }, { data: tenants }] = await Promise.all([callApi<{ data: Envio[] }>("/v1/platform/avisos/envios"), callApi<{ data: Tenant[] }>("/v1/tenants")]);
+  return <MessageList envios={envios} nombres={new Map([...tenants.map((t) => [t.id, t.nombre] as const), ...planesDe(tenants)])} />;
 }
 const Automaticas = async () => <AutomaticList avisos={(await callApi<{ data: Automatico[] }>("/v1/platform/avisos/automaticos")).data} />;
 async function VerHistorial({ query }: { query: Query }) {

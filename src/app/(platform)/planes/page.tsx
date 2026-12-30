@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Plus } from "lucide-react";
-import { callApi } from "@/lib/api";
+import { callApi, soloCompleto } from "@/lib/api";
 import type { PlanConClientes } from "@/lib/limites";
 import { dinero } from "@/lib/suscripcion";
 import { formatDate } from "@/lib/utils";
@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 export default async function Page() {
+  await soloCompleto();
   const { data } = await callApi<{ data: PlanConClientes[] }>("/v1/platform/plans");
   const activos = data.filter((p) => !p.archivadoAt), archivados = data.filter((p) => p.archivadoAt);
   return <><PageHeading title="Planes" description="Qué incluye cada uno y cuánto cuesta. Desde la ficha de una inmobiliaria podés darle condiciones distintas."><Button asChild><Link href="/planes/nuevo"><Plus />Nuevo plan</Link></Button></PageHeading>
