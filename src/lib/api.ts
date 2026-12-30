@@ -117,6 +117,11 @@ export type TenantDetail = Omit<Tenant, "cliente"> & { metricas: Metricas; suscr
   notasCliente: { id: string; texto: string; createdAt: string; autor: { nombre: string } | null }[];
   _count: { users: number; properties: number; leads: number; conversations: number }; users: (Operator & { rol: string; ultimo_ingreso: string | null; sesiones: number })[];
   invitations: { id: string; email: string; rol: string; expiresAt: string }[] };
+/** Un paso ausente es algo que su plan no incluye. */
+export type Paso = "ingreso" | "datos" | "propiedades" | "whatsapp" | "plantilla" | "web" | "martina";
+export type Inicio = { invitaciones: { id: string; tenantId: string; email: string; expiresAt: string; tenant: { nombre: string } }[]; sinComprobante: number;
+  feedback: { id: string; tenant_id: string; nombre: string; titulo: string; desde: string }[]; cupos: { tenant_id: string; clave: Clave; limite: number }[];
+  puesta: { tenant_id: string; pasos: Partial<Record<Paso, boolean>> }[]; actividad: Actividad[] };
 export type Stats = { totals: { tenants: number; active: number; published: number; users: number; properties: number; leads: number; conversations: number; mensajes_mes: number; tokens_mes: number };
   tenants: TenantDetail[]; propertyStates: { estado: string; _count: number }[]; leadStates: { estado: string; _count: number }[];
   growth: { month: string; tenants: number }[]; activity: Actividad[]; generatedAt: string };

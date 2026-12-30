@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { Banknote, Building2, ChartNoAxesCombined, History, Layers, LayoutDashboard, Megaphone, ShieldCheck, UserRound, Command } from "lucide-react";
 import { NavUser } from "@/components/nav-user";
 import { Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupLabel, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarRail, useSidebar } from "@/components/ui/sidebar";
-export const NAV = [{ href: "/", label: "Resumen", icon: LayoutDashboard }, { href: "/inmobiliarias", label: "Inmobiliarias", icon: Building2 }, { href: "/cobros", label: "Cobros", icon: Banknote }, { href: "/planes", label: "Planes", icon: Layers },
+export const NAV = [{ href: "/", label: "Inicio", icon: LayoutDashboard }, { href: "/inmobiliarias", label: "Inmobiliarias", icon: Building2 }, { href: "/cobros", label: "Cobros", icon: Banknote }, { href: "/planes", label: "Planes", icon: Layers },
   { href: "/sugerencias", label: "Feedback", icon: Megaphone },
   { href: "/superadministradores", label: "Superadministradores", icon: ShieldCheck }, { href: "/estadisticas", label: "Estadísticas", icon: ChartNoAxesCombined }, { href: "/actividad", label: "Actividad", icon: History }, { href: "/perfil", label: "Mi perfil", icon: UserRound }];
 export function AppSidebar({ nombre, email }: { nombre: string; email: string }) {

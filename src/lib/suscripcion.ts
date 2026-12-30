@@ -35,6 +35,8 @@ export function periodoSiguiente(vence: string | null, ciclo: Ciclo) {
   const ultimo = new Date(Date.UTC(y, m - 1 + meses + 1, 0)).getUTCDate();
   return { desde, hasta: sumar(new Date(Date.UTC(y, m - 1 + meses, Math.min(d, ultimo))).toISOString().slice(0, 10), d > ultimo ? 0 : -1) };
 }
+export const plazo = (vence: string) => { const d = diasHasta(vence), n = `${Math.abs(d)} ${Math.abs(d) === 1 ? "día" : "días"}`; return d < 0 ? `Venció hace ${n}` : d === 0 ? "Vence hoy" : `Vence en ${n}`; };
+export const textoDeVencimiento = ({ cuenta: c, ciclo }: Tenant) => `el ${dia(c.vence!)}. ${c.precio != null ? `${dinero(c.moneda!, c.precio)} ${porCiclo(ciclo)}` : "Sin precio"}${c.estado === "prueba" ? ", termina la prueba" : ""}`;
 /** Para mandarlo por WhatsApp. */
 export function mensajeDeCobro(t: Tenant, { alias, titular, indicaciones }: Transferencia) {
   const { vence, estado, moneda, precio } = t.cuenta, saludo = t.cliente?.responsable?.split(" ")[0];

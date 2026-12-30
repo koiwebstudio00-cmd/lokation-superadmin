@@ -14,7 +14,7 @@ Panel de operadores de Lokation con Next.js, Tailwind CSS y componentes oficiale
 
 ## Pantallas
 
-- `/`: resumen y últimas inmobiliarias, actividad administrativa, acceso a seguridad.
+- `/`: lo que hay que resolver, con la acción a mano (vencimientos, cupos completos, pedidos de plan y de datos, feedback sin responder, invitaciones sin aceptar y pagos sin comprobante), los números del mes, la puesta en marcha de los clientes nuevos y la actividad reciente.
 - `/inmobiliarias`: búsqueda, filtros por estado y plan, orden y descarga para Excel. Tabla en escritorio y tarjetas en móvil.
 - `/inmobiliarias/nueva`: alta con invitación al primer administrador, contacto, plan, forma de pago, prueba y Martina.
 - `/inmobiliarias/[id]`: ficha en secciones (`?seccion=`). Resumen (datos del cliente, notas internas, Martina), Suscripción, Usuarios (invitar, corregir y reenviar invitaciones, rol, clave, sesiones y suspensión), Uso y Actividad. La baja guarda el motivo y permite borrar a los 90 días.
