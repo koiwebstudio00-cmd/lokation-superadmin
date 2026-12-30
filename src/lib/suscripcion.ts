@@ -2,8 +2,11 @@ import type { Tenant } from "./api";
 export type EstadoCuenta = "baja" | "suspendida" | "prueba" | "al_dia" | "vencida" | "sin_vencimiento";
 export type Ciclo = "mensual" | "anual";
 /** El precio ya tiene en cuenta lo acordado con el cliente. */
-export type Cuenta = { estado: EstadoCuenta; vence: string | null; moneda: string | null; precio: number | null; precio_propio: boolean };
-export type Pago = { id: string; fecha: string; desde: string; hasta: string; moneda: string; importe: string; medio: string; nota: string | null; anuladoAt: string | null; anuladoMotivo: string | null; tenantId: string;
+export type Cuota = { numero: number; importe: string; saldo: string; vencimiento: string; hasta: string };
+export type Acuerdo = { id: string; moneda: string; precio: string; saldo: string; desde: string; hasta: string;
+  proximo: string | null; cubierto: string | null; cuotas: Cuota[] };
+export type Cuenta = { acuerdo?: Acuerdo | null; estado: EstadoCuenta; vence: string | null; moneda: string | null; precio: number | null; precio_propio: boolean };
+export type Pago = { acuerdoId?: string | null; id: string; fecha: string; desde: string; hasta: string; moneda: string; importe: string; medio: string; nota: string | null; anuladoAt: string | null; anuladoMotivo: string | null; tenantId: string;
   /** Nombre del archivo. */
   comprobante: string | null };
 export type PagoDeCliente = Pago & { tenant: { nombre: string } };
@@ -31,15 +34,44 @@ export const sumar = (fecha: string, dias: number) => new Date(Date.parse(fecha)
 /** El período que sigue al último cubierto, o desde hoy: un mes o un año, sin pasarse del último día del mes. */
 export function periodoSiguiente(vence: string | null, ciclo: Ciclo) {
   const desde = vence && vence >= hoy() ? sumar(vence, 1) : hoy();
+  return { desde, hasta: ultimoDia(desde, ciclo) };
+}
+
+export function ultimoDia(desde: string, ciclo: Ciclo) {
   const [y, m, d] = desde.split("-").map(Number), meses = ciclo === "anual" ? 12 : 1;
   const ultimo = new Date(Date.UTC(y, m - 1 + meses + 1, 0)).getUTCDate();
-  return { desde, hasta: sumar(new Date(Date.UTC(y, m - 1 + meses, Math.min(d, ultimo))).toISOString().slice(0, 10), d > ultimo ? 0 : -1) };
+  return sumar(new Date(Date.UTC(y, m - 1 + meses, Math.min(d, ultimo))).toISOString().slice(0, 10), d > ultimo ? 0 : -1);
 }
 export const plazo = (vence: string) => { const d = diasHasta(vence), n = `${Math.abs(d)} ${Math.abs(d) === 1 ? "día" : "días"}`; return d < 0 ? `Venció hace ${n}` : d === 0 ? "Vence hoy" : `Vence en ${n}`; };
-export const textoDeVencimiento = ({ cuenta: c, ciclo }: Tenant) => `el ${dia(c.vence!)}. ${c.precio != null ? `${dinero(c.moneda!, c.precio)} ${porCiclo(ciclo)}` : "Sin precio"}${c.estado === "prueba" ? ", termina la prueba" : ""}`;
+export const textoDeVencimiento = ({ cuenta: c, ciclo }: Tenant) => `el ${dia(c.vence!)}. ${c.precio != null ? `${dinero(c.moneda!, c.precio)} ${c.acuerdo?.proximo ? "de la cuota" : porCiclo(ciclo)}` : "Sin precio"}${c.estado === "prueba" ? ", termina la prueba" : ""}`;
 /** Para mandarlo por WhatsApp. */
 export function mensajeDeCobro(t: Tenant, { alias, titular, indicaciones }: Transferencia) {
   const { vence, estado, moneda, precio } = t.cuenta, saludo = t.cliente?.responsable?.split(" ")[0];
-  return [`Hola${saludo ? ` ${saludo}` : ""}, ¿cómo estás? Te escribo de Cubiko: el plan de ${t.nombre} ${estado === "vencida" ? "venció" : "vence"} el ${dia(vence!)}.${precio ? ` Son ${dinero(moneda!, precio)}.` : ""}`,
+  return [`Hola${saludo ? ` ${saludo}` : ""}, ¿cómo estás? Te escribo de Cubiko. ${t.cuenta.acuerdo?.proximo ? "La cuota anual" : "El plan"} de ${t.nombre} ${estado === "vencida" ? "venció" : "vence"} el ${dia(vence!)}.${precio ? ` Son ${dinero(moneda!, precio)}.` : ""}`,
     alias && `Para transferir, el alias es ${alias}${titular ? `, a nombre de ${titular}` : ""}.`, indicaciones, "Cuando lo hagas, mandame el comprobante por acá. ¡Gracias!"].filter(Boolean).join("\n\n");
+}
+
+/** La cobertura de la cuenta y el vencimiento de cada cuota son independientes. */
+export function paraCobrar(tenants: Tenant[], todas = false, fecha = hoy()): Tenant[] {
+  return tenants.flatMap(t => {
+    const a = t.cuenta.acuerdo;
+    if (!a?.proximo || ["suspendida","baja"].includes(t.cuenta.estado)) return [t];
+    const pendientes = a.cuotas.filter(q => Number(q.saldo) > 0);
+    return (todas ? pendientes : pendientes.slice(0, 1)).map((q): Tenant => ({
+      ...t, cuenta: { ...t.cuenta, moneda: a.moneda, precio: Number(q.saldo), vence: q.vencimiento,
+        estado: q.vencimiento < fecha ? "vencida" : "al_dia" }
+    }));
+  });
+}
+
+/** Distribuye centavos enteros. La última cuota absorbe la diferencia. */
+export function calendarioAnual(desde: string, precio: number, cantidad: number) {
+  const [y, m, d] = desde.split("-").map(Number);
+  const total = Math.round(precio * 100), base = Math.floor(total / cantidad);
+  return Array.from({ length: cantidad }, (_,i) => {
+    const mes = m - 1 + Math.floor(12 * i / cantidad);
+    const ultimo = new Date(Date.UTC(y,mes + 1,0)).getUTCDate();
+    return { vencimiento: new Date(Date.UTC(y,mes,Math.min(d,ultimo))).toISOString().slice(0,10),
+      importe: ((i === cantidad-1 ? total - i*base : base)/100).toFixed(2) };
+  });
 }

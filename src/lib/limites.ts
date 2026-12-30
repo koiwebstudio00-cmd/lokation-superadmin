@@ -1,6 +1,6 @@
 import type { Ciclo, Cuenta } from "./suscripcion";
 
-export type Clave = "propiedades" | "usuarios" | "canales" | "mensajes_ia" | "seguimientos" | "contratos_ia" | "espacio_mb";
+export type Clave = "propiedades" | "usuarios" | "canales" | "mensajes_ia" | "seguimientos" | "seguimientos_plantilla" | "contratos_ia" | "espacio_mb";
 /** Ausente: en una inmobiliaria sigue al plan. `null`: sin límite. */
 export type Limites = Partial<Record<Clave, number | null>>;
 export type Funcion = "martina" | "alquileres" | "web" | "plantillas";
@@ -15,6 +15,7 @@ export const LIMITES: { clave: Clave; nombre: string; ayuda: string }[] = [
   { clave: "canales", nombre: "Canales conectados", ayuda: "WhatsApp e Instagram. El chat de la web no cuenta." },
   { clave: "mensajes_ia", nombre: "Mensajes de Martina por mes", ayuda: "Al completarlos, las consultas nuevas pasan al equipo." },
   { clave: "seguimientos", nombre: "Seguimientos automáticos por mes", ayuda: "Recordatorios y avisos de novedades que inicia Martina." },
+  { clave: "seguimientos_plantilla", nombre: "Seguimientos con plantilla por mes", ayuda: "Solo el seguimiento automático de WhatsApp con plantilla aprobada. Las novedades siguen usando el cupo general." },
   { clave: "contratos_ia", nombre: "Lecturas de contratos por mes", ayuda: "Contratos en PDF que se importan con IA. Al completarlas, se cargan a mano." },
   { clave: "espacio_mb", nombre: "Espacio para archivos, en MB", ayuda: "Fotos, documentos y comprobantes. Lo que llega por el chat no se corta." }
 ];

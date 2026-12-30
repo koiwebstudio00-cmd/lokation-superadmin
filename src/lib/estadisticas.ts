@@ -51,7 +51,7 @@ export function consumoIA({ serie }: Estadisticas) {
   }).sort((a, b) => (b.costo ?? Infinity) - (a.costo ?? Infinity));
 }
 
-const TEMAS: Record<string, string> = { consultas: "Consultas", chats: "Chats con Martina", pases: "Pases al equipo", mensajes: "Mensajes de Martina", seguimientos: "Seguimientos", ia_cantidad: "Usos de IA", ia_entrada: "Tokens de entrada", ia_salida: "Tokens de salida", ia_costo: "Costo de IA en USD",
+const TEMAS: Record<string, string> = { consultas: "Consultas", chats: "Chats con Martina", pases: "Pases al equipo", mensajes: "Mensajes de Martina", seguimientos: "Seguimientos", seguimientos_plantilla: "Seguimientos con plantilla", ia_cantidad: "Usos de IA", ia_entrada: "Tokens de entrada", ia_salida: "Tokens de salida", ia_costo: "Costo de IA en USD",
   propiedades: "Propiedades cargadas", contratos: "Contratos cargados", cobros: "Cobros de alquiler registrados", cobrado: "Cobrado por Cubiko", cobrado_plan: "Cobrado por plan", esperado: "Ingreso esperado", altas: "Altas", bajas: "Bajas", pruebas: "Pruebas", foto: "A fin de mes" };
 /** Para Excel: una fila por mes y dato. */
 export const filasDeExcel = ({ serie }: Estadisticas): unknown[][] => serie.toSorted((a, b) => a.mes.localeCompare(b.mes) || a.tema.localeCompare(b.tema)).map((d) => [d.mes, TEMAS[d.tema] ?? d.tema, (NOMBRES[d.clave] ?? d.clave).replace("|", " · "), d.valor.toLocaleString("es-AR", { useGrouping: false, maximumFractionDigits: 4 })]);
